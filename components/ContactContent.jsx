@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useStoreSettings } from "@/components/context/StoreSettingsContext";
 import { useLanguage } from "@/components/context/LanguageContext";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export default function ContactContent() {
   const { contactInfo } = useStoreSettings();

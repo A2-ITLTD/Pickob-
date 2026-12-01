@@ -22,7 +22,7 @@ export default function MediaPicker({
   multiple = false,
   recentUploads = [],
 }) {
-  const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   const ROOT_FOLDER = process.env.NEXT_PUBLIC_CLOUDINARY_FOLDER || "Pickob";
 

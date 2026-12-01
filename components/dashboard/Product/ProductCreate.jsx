@@ -156,7 +156,7 @@ function ImageDragGrid({ images, onReorder, onRemove }) {
 export default function ProductCreate() {
   const router = useRouter();
   const { user, refreshUser } = useUser();
-  const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   const [product, setProduct] = useState({
     title: "",

@@ -9,7 +9,7 @@ import { hasPermission } from "@/lib/permissions";
 import { useGlobalBarcodeScan } from "@/hooks/useGlobalBarcodeScan";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export default function DashboardLayout({ children }) {
   const { user, loading, refreshUser } = useUser();

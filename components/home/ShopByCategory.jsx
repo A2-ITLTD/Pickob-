@@ -11,7 +11,7 @@ import { useLanguage } from "@/components/context/LanguageContext";
 import Image from "next/image";
 import { cdnImageUrl } from "@/lib/cdnImage";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 // Icon and image mapping for categories
 const categoryAssets = {

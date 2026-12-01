@@ -6,7 +6,7 @@ import JsBarcode from "jsbarcode";
 import QRCode from "qrcode";
 import { formatOrderId } from "@/lib/orderId";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 function fmtDate(date) {
   return new Date(date).toLocaleDateString("en-GB", {

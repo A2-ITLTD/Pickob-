@@ -19,7 +19,7 @@ const FALLBACK = [
 ];
 
 const Banner = () => {
-  const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   const router = useRouter();
   // Seeded with FALLBACK (not []) so the static export ships a real <img> in
   // the prerendered HTML and the browser can start the LCP image request

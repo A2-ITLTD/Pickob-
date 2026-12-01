@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 // ─── Stock badge ──────────────────────────────────────────────────────────────
 function StockBadge({ stock, threshold = 5 }) {

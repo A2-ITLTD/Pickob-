@@ -5,7 +5,7 @@ import FeaturedSectionEditor from "./FeaturedSectionEditor";
 import { useUser } from "@/components/context/UserContext";
 
 export default function FeaturedSectionsList() {
-  const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   const { user } = useUser();
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);

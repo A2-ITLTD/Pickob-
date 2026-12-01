@@ -1,7 +1,7 @@
 ﻿export const dynamic = "force-static";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 // Build category URL paths matching the app's actual routing/canonical URLs:
 // top-level categories live at /category/{slug}, and any category with a

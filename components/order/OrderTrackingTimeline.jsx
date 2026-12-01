@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { getOrderTrackingUrl } from "@/lib/courierTracking";
 
 const DEFAULT_COURIER_LABELS = {
   pathao: "Pathao",
@@ -88,7 +89,7 @@ function buildCourierTimeline(order) {
 export default function OrderTrackingTimeline({ order, courierLabels = {} }) {
   const steps = buildCourierTimeline(order);
   const shipment = order.shipment || {};
-  const trackingUrl = shipment.trackingUrl;
+  const trackingUrl = getOrderTrackingUrl(order);
   const courierLabel = getCourierLabel(shipment.courier, courierLabels);
   const hasCourierEvents = (shipment.trackingEvents || []).some(
     (e) => e.source === "courier" && e.message,

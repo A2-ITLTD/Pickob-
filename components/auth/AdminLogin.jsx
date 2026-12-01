@@ -7,7 +7,7 @@ import { useUser } from "@/components/context/UserContext";
 export default function AdminLogin() {
   const router = useRouter();
   const { refreshUser } = useUser();
-  const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   // only login supported now, so no "mode" toggling or registration state
   const [email, setEmail] = useState("");

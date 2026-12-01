@@ -22,9 +22,9 @@ import CompareBar from "@/components/product/CompareBar";
 import GlobalScrollFix from "@/components/ui/GlobalScrollFix";
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://pickob.com";
+  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 const API_ORIGIN =
-  process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 const workSans = Work_Sans({
   variable: "--font-work-sans",

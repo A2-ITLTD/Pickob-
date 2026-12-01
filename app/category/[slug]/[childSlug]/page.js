@@ -1,8 +1,8 @@
 import ChildCategoryPageWrapper from "./PageClient";
 import { fetchCategoryPageData } from "@/lib/categoryPageData";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 function flattenCategories(cats) {
   const result = [];

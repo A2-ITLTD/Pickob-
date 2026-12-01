@@ -34,7 +34,7 @@ import {
   FiInfo,
 } from "react-icons/fi";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 // ─── Formatters ───────────────────────────────────────────────────────────────
 

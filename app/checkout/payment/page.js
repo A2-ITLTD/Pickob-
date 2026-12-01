@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useStoreSettings } from "@/components/context/StoreSettingsContext";
 import { formatOrderId } from "@/lib/orderId";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 const STEP = { NUMBER: 1, TXID: 2, PROCESSING: 3 };
 
 // ── Brand logos ──────────────────────────────────────────────────────────────

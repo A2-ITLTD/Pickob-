@@ -7,7 +7,7 @@ const emptyForm = { label: "", value: "" };
 
 export default function ChargeList({ title, description, apiPath, noun }) {
   const { user } = useUser();
-  const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);

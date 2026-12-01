@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { gtmPageView } from "@/lib/gtmEvents";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 const CACHE_KEY = "custom_code_cfg";
 const CACHE_TTL = 5 * 60 * 1000;
 

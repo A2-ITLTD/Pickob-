@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/components/context/UserContext";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 // Internal reference for the index-backed session (matches the backend).
 const OWNER_REF = "0000000000000000deadbeef";
 

@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/context/LanguageContext";
 import { cdnImageUrl } from "@/lib/cdnImage";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 const SLIDE_INTERVAL = 3000;
 
 export default function TopGlobalBrands() {

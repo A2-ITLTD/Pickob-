@@ -30,7 +30,7 @@ function renderTitle(title, highlightWord, highlightColor) {
 }
 
 export default function PromoStripSection() {
-  const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   const [items, setItems] = useState([]);
   const stripRef = useRef(null);
 

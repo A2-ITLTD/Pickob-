@@ -9,7 +9,7 @@ import Footer from "@/components/layout/Footer";
 import { StoreSettingsProvider } from "@/components/context/StoreSettingsContext";
 import { cdnImageUrl } from "@/lib/cdnImage";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 // ── Tracking Scripts Component ──────────────────────────────────────────────
 function TrackingScripts() {

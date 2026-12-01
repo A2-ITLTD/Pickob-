@@ -43,7 +43,7 @@ export default function DealsOfDay() {
 
   // fetch deals-of-day product and bestseller list
   useEffect(() => {
-    const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+    const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
     const fetchDeal = async () => {
       // First try settings-based deal of day, then fall back to badge
       try {

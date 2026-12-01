@@ -165,7 +165,7 @@ export default function ProductEdit({ productId }) {
   const router = useRouter();
   const { user, refreshUser } = useUser();
   const canSeeBuyingPrice = hasPermission(user, "products.buying_price");
-  const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   const [product, setProduct] = useState({
     title: "",

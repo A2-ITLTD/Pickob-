@@ -18,7 +18,7 @@ const UserContext = createContext({
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   // Memoized so its identity is stable across renders. Many components run
   // `useEffect(() => { if (!user) refreshUser(); }, [user, refreshUser])`; if

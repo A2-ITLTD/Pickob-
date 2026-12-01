@@ -48,7 +48,7 @@ const priceForItemSelection = (product, color, size, attributes) => {
   return resolveVariantPrice(product, color, size);
 };
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 // Recycle bin: retention window before a trashed order is permanently purged.
 // Must match TRASH_RETENTION_MS on the backend (30 days).
@@ -619,6 +619,7 @@ function OrdersTable({
   onStatusUpdated,
 }) {
   const [statusOrder, setStatusOrder] = useState(null);
+
   return (
     <StickyScrollX>
       {statusOrder && (
@@ -649,6 +650,7 @@ function OrdersTable({
             <th className="px-4 py-3 font-medium">Payment</th>
             <th className="px-4 py-3 font-medium">Status</th>
             <th className="px-4 py-3 font-medium">Changed by</th>
+            <th className="px-4 py-3 font-medium">Courier details</th>
             <th className="px-4 py-3 font-medium">Date</th>
             <th className="px-4 py-3 font-medium">Actions</th>
           </tr>
@@ -658,6 +660,20 @@ function OrdersTable({
             const oid = String(order._id);
             const checked = selectedIds.includes(oid);
             const daysLeft = trashMode ? daysLeftInTrash(order.deletedAt) : null;
+            const courierSlug = order.shipment?.courier;
+            const courierName = courierSlug
+              ? order.courierName ||
+                courierSlug.replace(/(^|[-_])\w/g, (part) => part.toUpperCase())
+              : "";
+            const latestCourierEvent = [
+              ...(order.shipment?.trackingEvents || []),
+            ]
+              .reverse()
+              .find((event) => event.source === "courier");
+            const courierStatus =
+              order.shipment?.courierStatus ||
+              latestCourierEvent?.message ||
+              latestCourierEvent?.status;
             return (
             <tr
               key={order._id}
@@ -784,6 +800,18 @@ function OrdersTable({
                     </div>
                   );
                 })()}
+              </td>
+              <td className="px-4 py-3">
+                {courierSlug ? (
+                  <div className="leading-tight">
+                    <span className="block text-xs font-medium text-gray-700">
+                      {courierName}
+                    </span>
+                    <span className="block text-xs text-gray-500">
+                      {courierStatus || "Awaiting tracking update"}
+                    </span>
+                  </div>
+                ) : null}
               </td>
               <td className="px-4 py-3 text-xs text-gray-400 whitespace-nowrap">
                 {fmt(order.createdAt)}

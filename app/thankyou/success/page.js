@@ -205,7 +205,7 @@ function SuccessContent() {
   const [searchResults, setSearchResults] = useState([]);
   const [searchLoading, setSearchLoading] = useState(false);
 
-  const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   const { supportInfo, socialLinks } = useStoreSettings();
   const PHONE =
     supportInfo?.phone ||

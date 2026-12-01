@@ -38,7 +38,7 @@ function ProfileMenu() {
     addresses: null,
   });
   const ref = useRef(null);
-  const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   useEffect(() => {
     function handleClick(e) {

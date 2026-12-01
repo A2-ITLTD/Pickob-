@@ -4,9 +4,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { formatOrderId } from "@/lib/orderId";
+import { getOrderTrackingUrl } from "@/lib/courierTracking";
 import BookWithCourierModal from "@/components/dashboard/Order/BookWithCourierModal";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 const STATUS_STYLE = {
   pending: "bg-yellow-100 text-yellow-700",
@@ -40,7 +41,7 @@ function OrderTrackingCard({
   const [form, setForm] = useState({
     courier: order.shipment?.courier || "",
     trackingId: order.shipment?.trackingId || "",
-    trackingUrl: order.shipment?.trackingUrl || "",
+    trackingUrl: getOrderTrackingUrl(order),
   });
   const [saving, setSaving] = useState(false);
 
@@ -56,7 +57,7 @@ function OrderTrackingCard({
     setForm({
       courier: order.shipment?.courier || "",
       trackingId: order.shipment?.trackingId || "",
-      trackingUrl: order.shipment?.trackingUrl || "",
+      trackingUrl: getOrderTrackingUrl(order),
     });
   }, [order._id, order.shipment]);
 

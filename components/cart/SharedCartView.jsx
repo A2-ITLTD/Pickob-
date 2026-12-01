@@ -46,7 +46,7 @@ const priceOf = (i) => {
 };
 import { FaShoppingCart, FaUsers } from "react-icons/fa";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export default function SharedCartView({ token }) {
   const router = useRouter();

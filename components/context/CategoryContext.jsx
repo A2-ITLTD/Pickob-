@@ -60,7 +60,7 @@ export function CategoryProvider({ children, initialCategories }) {
   // tell "context hasn't confirmed live state yet" apart from "confirmed —
   // this category no longer exists" before treating a lookup miss as real.
   const [refreshedOnce, setRefreshedOnce] = useState(false);
-  const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
   useEffect(() => {
     // Refresh from the live API even when the server seed was present, so

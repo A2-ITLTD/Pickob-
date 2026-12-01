@@ -12,7 +12,7 @@ import Image from "next/image";
 import { getDisplayPrice } from "@/lib/pricing";
 import AdSlot from "@/components/ui/AdSlot";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 const PRODUCTS_PER_PAGE = 20;
 
 export default function CategoryPageClient({
@@ -347,7 +347,7 @@ export default function CategoryPageClient({
     }
     metaDesc.setAttribute("content", descContent);
 
-    const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://pickob.com";
+    const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) {
       canonical = document.createElement("link");

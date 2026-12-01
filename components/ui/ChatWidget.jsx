@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { useUser } from "@/components/context/UserContext";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 const VISITOR_KEY = "Pickob-chat-visitor";
 const SESSION_KEY = "Pickob-chat-session"; // current conversation (New chat mints a fresh one)
 const SESSIONS_KEY = "Pickob-chat-sessions"; // { [phone]: sessionId } — the thread each number owns

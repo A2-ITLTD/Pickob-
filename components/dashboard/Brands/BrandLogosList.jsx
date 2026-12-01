@@ -5,7 +5,7 @@ import { useUser } from "@/components/context/UserContext";
 import { uploadAdminImage } from "@/lib/uploadImage";
 import MediaPicker from "@/components/dashboard/MediaPicker";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "https://api.pickob.com";
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 const slugify = (name) =>
   name
