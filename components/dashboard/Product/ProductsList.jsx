@@ -65,12 +65,14 @@ export default function ProductsList() {
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState(""); // '', 'draft', 'published', 'archived'
+  const [couponFilter, setCouponFilter] = useState("");
   const [viewTrash, setViewTrash] = useState(false); // recycle-bin view
   const [categories, setCategories] = useState([]);
   const [selectedMain, setSelectedMain] = useState(null);
   const [selectedSub, setSelectedSub] = useState(null);
   const [selectedChild, setSelectedChild] = useState(null);
   const [duplicatingId, setDuplicatingId] = useState(null);
+  const [couponUpdatingId, setCouponUpdatingId] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]); // bulk-selected product ids
   const [bulkBusy, setBulkBusy] = useState(false);
   const [page, setPage] = useState(1);
@@ -104,8 +106,12 @@ export default function ProductsList() {
         !viewTrash && statusFilter
           ? `&status=${encodeURIComponent(statusFilter)}`
           : "";
+      const couponParam =
+        !viewTrash && couponFilter
+          ? `&couponStatus=${encodeURIComponent(couponFilter)}`
+          : "";
       const trashParam = viewTrash ? "&trashed=true" : "";
-      const q = `${API}/api/admin/products?limit=${LIMIT}&page=${page}&q=${encodeURIComponent(query || "")}${catParam ? `&categoryId=${encodeURIComponent(catParam)}` : ""}${statusParam}${trashParam}`;
+      const q = `${API}/api/admin/products?limit=${LIMIT}&page=${page}&q=${encodeURIComponent(query || "")}${catParam ? `&categoryId=${encodeURIComponent(catParam)}` : ""}${statusParam}${couponParam}${trashParam}`;
       const resp = await fetch(q, { credentials: "include" });
       const body = await resp.json();
       if (resp.ok) {
@@ -126,6 +132,7 @@ export default function ProductsList() {
     selectedSub,
     selectedChild,
     statusFilter,
+    couponFilter,
     viewTrash,
     page,
   ]);
@@ -225,6 +232,33 @@ export default function ProductsList() {
     }
   };
 
+  const handleToggleCoupon = async (product) => {
+    const id = String(product._id);
+    const coupon = !product.coupon;
+    setCouponUpdatingId(id);
+    try {
+      const resp = await fetch(`${API}/api/admin/products/${id}/coupon`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ coupon }),
+      });
+      const body = await resp.json();
+      if (!resp.ok) throw new Error(body.error || "Failed to update coupon setting");
+      setItems((current) =>
+        current.map((item) =>
+          String(item._id) === id
+            ? { ...item, coupon: Boolean(body.product?.coupon) }
+            : item,
+        ),
+      );
+    } catch (err) {
+      alert(err.message || "Failed to update coupon setting");
+    } finally {
+      setCouponUpdatingId(null);
+    }
+  };
+
   return (
     <div className="mx-auto mt-6 bg-white p-4 sm:p-6 rounded shadow">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
@@ -264,83 +298,103 @@ export default function ProductsList() {
 
       {/* filters / search / sorting — placed on the next line */}
       <div className="flex flex-wrap items-center gap-3 mb-4">
-        <select
-          value={selectedMain?._id || ""}
-          onChange={(e) => {
-            const id = e.target.value;
-            const main = categories.find((c) => String(c._id) === id) || null;
-            setSelectedMain(main);
-            setSelectedSub(null);
-            setSelectedChild(null);
-            setPage(1);
-          }}
-          className="border px-3 py-2 rounded"
-        >
-          <option value="">All categories</option>
-          {categories.map((c) => (
-            <option key={c._id} value={c._id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={selectedSub?._id || ""}
-          onChange={(e) => {
-            const id = e.target.value;
-            const sub =
-              (selectedMain?.children || []).find(
-                (c) => String(c._id) === id,
-              ) || null;
-            setSelectedSub(sub);
-            setSelectedChild(null);
-            setPage(1);
-          }}
-          className="border px-3 py-2 rounded"
-        >
-          <option value="">Sub category</option>
-          {(selectedMain?.children || []).map((c) => (
-            <option key={c._id} value={c._id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={selectedChild?._id || ""}
-          onChange={(e) => {
-            const id = e.target.value;
-            const child =
-              (selectedSub?.children || []).find((c) => String(c._id) === id) ||
-              null;
-            setSelectedChild(child);
-            setPage(1);
-          }}
-          className="border px-3 py-2 rounded"
-        >
-          <option value="">Sub‑sub category</option>
-          {(selectedSub?.children || []).map((c) => (
-            <option key={c._id} value={c._id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-
-        {!viewTrash && (
+        <div className="contents">
           <select
-            value={statusFilter}
+            value={selectedMain?._id || ""}
             onChange={(e) => {
-              setStatusFilter(e.target.value);
+              const id = e.target.value;
+              const main =
+                categories.find((c) => String(c._id) === id) || null;
+              setSelectedMain(main);
+              setSelectedSub(null);
+              setSelectedChild(null);
               setPage(1);
             }}
-            className="border px-3 py-2 rounded bg-white"
+            className="border px-3 py-2 rounded"
           >
-            <option value="">All statuses</option>
-            <option value="draft">📝 Drafts</option>
-            <option value="published">✅ Published</option>
-            <option value="archived">📦 Archived</option>
+            <option value="">All categories</option>
+            {categories.map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.name}
+              </option>
+            ))}
           </select>
-        )}
+
+          <select
+            value={selectedSub?._id || ""}
+            onChange={(e) => {
+              const id = e.target.value;
+              const sub =
+                (selectedMain?.children || []).find(
+                  (c) => String(c._id) === id,
+                ) || null;
+              setSelectedSub(sub);
+              setSelectedChild(null);
+              setPage(1);
+            }}
+            className="border px-3 py-2 rounded"
+          >
+            <option value="">Sub category</option>
+            {(selectedMain?.children || []).map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedChild?._id || ""}
+            onChange={(e) => {
+              const id = e.target.value;
+              const child =
+                (selectedSub?.children || []).find(
+                  (c) => String(c._id) === id,
+                ) || null;
+              setSelectedChild(child);
+              setPage(1);
+            }}
+            className="border px-3 py-2 rounded"
+          >
+            <option value="">Sub‑sub category</option>
+            {(selectedSub?.children || []).map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+
+          {!viewTrash && (
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className="border px-3 py-2 rounded bg-white"
+            >
+              <option value="">All statuses</option>
+              <option value="draft">📝 Drafts</option>
+              <option value="published">✅ Published</option>
+              <option value="archived">📦 Archived</option>
+            </select>
+          )}
+
+          {!viewTrash && (
+            <select
+              aria-label="Filter by coupon status"
+              value={couponFilter}
+              onChange={(e) => {
+                setCouponFilter(e.target.value);
+                setPage(1);
+              }}
+              className="border px-3 py-2 rounded bg-white"
+            >
+              <option value="">All coupon settings</option>
+              <option value="enabled">Coupon enabled</option>
+              <option value="disabled">Coupon disabled</option>
+            </select>
+          )}
+        </div>
 
         <input
           aria-label="Search products"
@@ -574,6 +628,24 @@ export default function ProductsList() {
                           </>
                         ) : (
                           <>
+                            <button
+                              type="button"
+                              title={`${p.coupon ? "Disable" : "Enable"} coupon use`}
+                              aria-label={`${p.coupon ? "Disable" : "Enable"} coupon use for ${p.title}`}
+                              onClick={() => handleToggleCoupon(p)}
+                              disabled={couponUpdatingId !== null}
+                              className={`px-2 py-1 border rounded text-xs disabled:opacity-50 ${
+                                p.coupon
+                                  ? "text-amber-700 hover:bg-amber-50"
+                                  : "text-green-700 hover:bg-green-50"
+                              }`}
+                            >
+                              {couponUpdatingId === id
+                                ? "Saving…"
+                                : p.coupon
+                                  ? "Disable coupon"
+                                  : "Enable coupon"}
+                            </button>
                             <Link
                               className="px-2 py-1 border rounded text-xs"
                               href={`/dashboard/products/${p._id}`}

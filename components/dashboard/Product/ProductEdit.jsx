@@ -1489,11 +1489,6 @@ export default function ProductEdit({ productId }) {
                       color: "bg-indigo-100 text-indigo-800",
                     },
                     {
-                      field: "coupon",
-                      label: "Coupon",
-                      color: "bg-teal-100 text-teal-800",
-                    },
-                    {
                       field: "flashSale",
                       label: "Flash Sale",
                       color: "bg-rose-100 text-rose-800",

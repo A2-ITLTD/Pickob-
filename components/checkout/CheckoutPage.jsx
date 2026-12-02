@@ -57,6 +57,8 @@ export default function CheckoutPage() {
   const [quote, setQuote] = useState({
     items: [],
     subtotal: 0,
+    couponEligibleSubtotal: 0,
+    couponExcludedProductNames: [],
     baseShipping: 0,
     shipping: 0,
     autoDiscount: 0,
@@ -278,12 +280,25 @@ export default function CheckoutPage() {
     [cartItems],
   );
 
+  useEffect(() => {
+    if (user || !appliedCouponsRef.current.length) return;
+
+    appliedCouponsRef.current = [];
+    setAppliedCoupons([]);
+    setCouponMsg({ type: "error", text: t("checkout.coupon_login_required") });
+    fetchQuote(null, pointsToRedeemRef.current)
+      .then((data) => {
+        if (!data.error) setQuote(data);
+      })
+      .catch((err) => console.error("Quote refresh after logout failed:", err));
+  }, [user, fetchQuote, t]);
+
   // Fetch progress indicators
-  const fetchProgress = useCallback(async (subtotal) => {
+  const fetchProgress = useCallback(async (subtotal, couponSubtotal = subtotal) => {
     const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
     try {
       const resp = await fetch(
-        `${API}/api/coupons/progress?subtotal=${subtotal}`,
+        `${API}/api/coupons/progress?subtotal=${subtotal}&couponSubtotal=${couponSubtotal}`,
         {
           credentials: "include",
         },
@@ -405,7 +420,10 @@ export default function CheckoutPage() {
           appliedCouponsRef.current = data.appliedCoupons.map((c) => c.code);
         }
         // Fetch progress indicators
-        fetchProgress(data.subtotal || 0);
+        fetchProgress(
+          data.subtotal || 0,
+          data.couponEligibleSubtotal ?? data.subtotal ?? 0,
+        );
       })
       .catch((err) => console.error("Quote fetch failed:", err))
       .finally(() => setQuoteLoading(false));
@@ -576,6 +594,12 @@ export default function CheckoutPage() {
   };
 
   const handleApplyCoupon = async () => {
+    if (!user) {
+      setCouponMsg({ type: "error", text: t("checkout.coupon_login_required") });
+      setShowAuthModal(true);
+      return;
+    }
+
     const code = formData.coupon.trim();
     if (!code) {
       setCouponMsg({ type: "error", text: "Please enter a coupon code." });
@@ -650,7 +674,10 @@ export default function CheckoutPage() {
       });
 
       // Refresh progress
-      fetchProgress(data.subtotal || 0);
+      fetchProgress(
+        data.subtotal || 0,
+        data.couponEligibleSubtotal ?? data.subtotal ?? 0,
+      );
     } catch {
       setCouponMsg({
         type: "error",
@@ -694,7 +721,10 @@ export default function CheckoutPage() {
       const data = await resp.json();
       if (!data.error) {
         setQuote(data);
-        fetchProgress(data.subtotal || 0);
+        fetchProgress(
+          data.subtotal || 0,
+          data.couponEligibleSubtotal ?? data.subtotal ?? 0,
+        );
       }
     } catch (err) {
       console.error("Failed to refresh quote:", err);
@@ -736,7 +766,10 @@ export default function CheckoutPage() {
       const data = await resp.json();
       if (!data.error) {
         setQuote(data);
-        fetchProgress(data.subtotal || 0);
+        fetchProgress(
+          data.subtotal || 0,
+          data.couponEligibleSubtotal ?? data.subtotal ?? 0,
+        );
       }
     } catch (err) {
       console.error("Failed to refresh quote:", err);
@@ -1808,6 +1841,22 @@ export default function CheckoutPage() {
                           {t("checkout.apply")}
                         </button>
                       </div>
+
+                      {quote.couponEligibleSubtotal > 0 &&
+                        quote.couponExcludedProductNames?.length > 0 && (
+                          <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] leading-relaxed text-amber-800">
+                            {t("checkout.coupon_exclusions_note")}{" "}
+                            <strong>
+                              {quote.couponExcludedProductNames.join(", ")}
+                            </strong>
+                          </p>
+                        )}
+
+                      {!user && (
+                        <p className="mt-1.5 text-[11px] text-gray-500">
+                          {t("checkout.coupon_login_required")}
+                        </p>
+                      )}
 
                       {couponMsg && (
                         <p

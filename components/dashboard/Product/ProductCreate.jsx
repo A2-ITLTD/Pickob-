@@ -204,7 +204,7 @@ export default function ProductCreate() {
     status: "draft",
     seo: { title: "", description: "", keywords: "" },
     featured: false,
-    coupon: false,
+    coupon: true,
     flashSale: false,
     clearance: false,
     freeShipping: false,
@@ -1263,11 +1263,6 @@ export default function ProductCreate() {
                       field: "featured",
                       label: "Featured",
                       color: "bg-indigo-100 text-indigo-800",
-                    },
-                    {
-                      field: "coupon",
-                      label: "Coupon",
-                      color: "bg-teal-100 text-teal-800",
                     },
                     {
                       field: "flashSale",

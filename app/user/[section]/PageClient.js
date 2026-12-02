@@ -35,13 +35,26 @@ const STATUS_COLORS = {
   failed: "bg-gray-100 text-gray-600",
 };
 
-function OrderCountdown({ confirmAfter, onExpire }) {
+const ORDER_ACTION_WINDOW_MS = 5 * 60 * 1000;
+const getOrderActionDeadline = (order) => {
+  const createdAt = new Date(order?.createdAt).getTime();
+  const confirmAfter = order?.confirmAfter
+    ? new Date(order.confirmAfter).getTime()
+    : NaN;
+  const createdAtDeadline = Number.isFinite(createdAt)
+    ? createdAt + ORDER_ACTION_WINDOW_MS
+    : NaN;
+
+  if (Number.isFinite(createdAtDeadline) && Number.isFinite(confirmAfter)) {
+    return Math.min(createdAtDeadline, confirmAfter);
+  }
+  return Number.isFinite(createdAtDeadline) ? createdAtDeadline : confirmAfter;
+};
+
+function OrderCountdown({ deadline, onExpire }) {
   const { t } = useLanguage();
   const [left, setLeft] = React.useState(() =>
-    Math.max(
-      0,
-      Math.floor((new Date(confirmAfter).getTime() - Date.now()) / 1000),
-    ),
+    Math.max(0, Math.floor((deadline - Date.now()) / 1000)),
   );
   useEffect(() => {
     if (left <= 0) {
@@ -59,7 +72,7 @@ function OrderCountdown({ confirmAfter, onExpire }) {
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [confirmAfter]);
+  }, [deadline]);
   const m = Math.floor(left / 60),
     s = left % 60;
   return (
@@ -611,11 +624,12 @@ function OrdersSection({ API }) {
       {orders.map((order) => {
         const billing = order.billingDetails || {};
         const now = Date.now();
+        const actionDeadline = getOrderActionDeadline(order);
         const canAct =
           order.status === "pending" &&
           order.paymentMethod === "cash-on-delivery" &&
-          order.confirmAfter &&
-          new Date(order.confirmAfter).getTime() > now;
+          Number.isFinite(actionDeadline) &&
+          actionDeadline > now;
         const canPayOnline =
           order.status === "pending" &&
           order.paymentStatus === "unpaid" &&
@@ -691,7 +705,7 @@ function OrdersSection({ API }) {
                   )}
                   {canAct && (
                     <OrderCountdown
-                      confirmAfter={order.confirmAfter}
+                      deadline={actionDeadline}
                       onExpire={fetchOrders}
                     />
                   )}

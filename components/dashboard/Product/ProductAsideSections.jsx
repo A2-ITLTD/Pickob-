@@ -74,12 +74,6 @@ export default function ProductAsideSections({
       color: "bg-indigo-100 text-indigo-800",
     },
     {
-      field: "coupon",
-      key: "flag:coupon",
-      label: "Coupon",
-      color: "bg-teal-100 text-teal-800",
-    },
-    {
       field: "flashSale",
       key: "flag:flashSale",
       label: "Flash Sale",
@@ -225,6 +219,33 @@ export default function ProductAsideSections({
 
   return (
     <>
+      <section className="rounded-2xl border border-gray-200 bg-slate-50 p-5 shadow-sm">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-gray-900">
+              Coupon Application
+            </p>
+            <p className="mt-1 text-xs text-gray-500">
+              Allow coupon codes to discount this product at checkout.
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-pressed={Boolean(product.coupon)}
+            onClick={() =>
+              setProduct((p) => ({ ...p, coupon: !p.coupon }))
+            }
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+              product.coupon
+                ? "bg-green-100 text-green-800 hover:bg-green-200"
+                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+            }`}
+          >
+            {product.coupon ? "Enabled" : "Disabled"}
+          </button>
+        </div>
+      </section>
+
       <section
         id="product-badges"
         className="rounded-2xl border border-gray-200 bg-slate-50 p-5 shadow-sm scroll-mt-6"

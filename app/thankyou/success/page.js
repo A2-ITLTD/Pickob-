@@ -15,6 +15,22 @@ import { useStoreSettings } from "@/components/context/StoreSettingsContext";
 import { trackPurchase } from "@/lib/metaPixel";
 import { gtmPurchase } from "@/lib/gtmEvents";
 
+const ORDER_ACTION_WINDOW_MS = 5 * 60 * 1000;
+const getOrderActionDeadline = (order) => {
+  const createdAt = new Date(order?.createdAt).getTime();
+  const confirmAfter = order?.confirmAfter
+    ? new Date(order.confirmAfter).getTime()
+    : NaN;
+  const createdAtDeadline = Number.isFinite(createdAt)
+    ? createdAt + ORDER_ACTION_WINDOW_MS
+    : NaN;
+
+  if (Number.isFinite(createdAtDeadline) && Number.isFinite(confirmAfter)) {
+    return Math.min(createdAtDeadline, confirmAfter);
+  }
+  return Number.isFinite(createdAtDeadline) ? createdAtDeadline : confirmAfter;
+};
+
 // Social icon components
 const Facebook = () => (
   <svg viewBox="0 0 24 24" className="w-6 h-6" fill="currentColor">
@@ -263,10 +279,11 @@ function SuccessContent() {
       .finally(() => setLoading(false));
   }, [orderId, accessToken, API]);
 
-  // Countdown timer for 3-hour cancel window (COD only)
+  // Countdown timer for the 5-minute order action window (COD only).
   useEffect(() => {
-    if (!order?.confirmAfter || order.status !== "pending") return;
-    const deadline = new Date(order.confirmAfter).getTime();
+    if (!order || order.status !== "pending") return;
+    const deadline = getOrderActionDeadline(order);
+    if (!Number.isFinite(deadline)) return;
     const tick = () => {
       const diff = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
       setTimeLeft(diff);
@@ -722,7 +739,7 @@ function SuccessContent() {
             </div>
           )}
 
-          {/* 3-hour cancel window — edit + cancel */}
+          {/* 5-minute order action window — edit + cancel */}
           {canCancel && !cancelled && (
             <div className="py-4">
               <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 text-sm">
