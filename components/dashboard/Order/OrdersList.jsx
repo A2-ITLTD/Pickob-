@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useUser } from "@/components/context/UserContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { formatOrderId } from "@/lib/orderId";
+import { getOrderTrackingUrl } from "@/lib/courierTracking";
 import CourierScorePanel from "@/components/dashboard/Customer/CourierScorePanel";
 import {
   getVariantColors,
@@ -674,6 +675,7 @@ function OrdersTable({
               order.shipment?.courierStatus ||
               latestCourierEvent?.message ||
               latestCourierEvent?.status;
+            const courierTrackingUrl = getOrderTrackingUrl(order);
             return (
             <tr
               key={order._id}
@@ -810,6 +812,17 @@ function OrdersTable({
                     <span className="block text-xs text-gray-500">
                       {courierStatus || "Awaiting tracking update"}
                     </span>
+                    {courierTrackingUrl && (
+                      <a
+                        href={courierTrackingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(event) => event.stopPropagation()}
+                        className="mt-1 inline-block text-xs font-medium text-rose-600 hover:text-rose-700 hover:underline"
+                      >
+                        Track
+                      </a>
+                    )}
                   </div>
                 ) : null}
               </td>
