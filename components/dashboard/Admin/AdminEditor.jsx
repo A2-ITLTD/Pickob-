@@ -101,6 +101,7 @@ const PERMISSION_GROUPS = [
       { key: "content.banners",  label: "Banners & popups" },
       { key: "content.promo",    label: "Promo strip, occasions & panels" },
       { key: "content.featured", label: "Featured sections" },
+      { key: "content.special_collections", label: "Special Collection Settings" },
       { key: "content.blog",     label: "Blog / content" },
       { key: "content.media",    label: "Media library" },
     ],

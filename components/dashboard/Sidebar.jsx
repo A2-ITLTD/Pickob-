@@ -354,6 +354,7 @@ const SECTIONS = [
       "/dashboard/blog",
       "/dashboard/media",
       "/dashboard/brands",
+      "/dashboard/special-collection-settings",
     ],
     items: [
       {
@@ -404,6 +405,13 @@ const SECTIONS = [
         href: "/dashboard/featured",
         icon: "M3 3h7v7H3V3z M13 3h8v4h-8V3z M13 10h8v4h-8v-4z M13 17h8v4h-8v-4z M3 13h7v8H3v-8z",
         permissionKey: "content.featured",
+      },
+      {
+        key: "special-collection-settings",
+        label: "Special Collection Settings",
+        href: "/dashboard/special-collection-settings",
+        icon: "M4 5h16v14H4z M8 9h8M8 13h5",
+        permissionKey: "content.special_collections",
       },
       {
         key: "blog",
