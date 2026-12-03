@@ -169,7 +169,7 @@ const SECTIONS = [
       },
       {
         key: "all-rewards",
-        label: "All Rewards",
+        label: "Reward points",
         href: "/dashboard/rewards",
         icon: "M12 2l4 4-8 8-4-4 8-8z",
         permissionKey: "products.rewards",

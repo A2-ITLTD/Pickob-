@@ -78,7 +78,7 @@ const PERMISSION_GROUPS = [
       { key: "products.charges",      label: "Delivery & packaging charges" },
       { key: "products.barcodes",     label: "Barcodes" },
       { key: "products.reviews",      label: "Reviews" },
-      { key: "products.rewards",      label: "Rewards" },
+      { key: "products.rewards",      label: "Reward points" },
       { key: "products.waitlist",     label: "Waitlist" },
       { key: "products.questions",    label: "Q & A" },
       { key: "products.preorders",    label: "Pre-orders" },
