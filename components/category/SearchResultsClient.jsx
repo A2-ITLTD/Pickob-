@@ -64,9 +64,14 @@ export default function SearchResultsClient() {
   // live filtered list — reacts instantly to any filter change
   const filtered = useMemo(() => {
     const { priceRange, expandedSubIds, brands, minRating } = activeFilters;
+    const hasPriceFilter = priceRange[0] > 0 || priceRange[1] > 0;
     return allProducts.filter((p) => {
       const price = getDisplayPrice(p).price;
-      if (price < priceRange[0] || price > priceRange[1]) return false;
+      if (
+        hasPriceFilter &&
+        (price < priceRange[0] || price > priceRange[1])
+      )
+        return false;
       if (expandedSubIds.size > 0 && !expandedSubIds.has(String(p.categoryId)))
         return false;
       if (brands.size > 0 && (!p.department || !brands.has(p.department)))

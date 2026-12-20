@@ -76,6 +76,10 @@ export default function CheckoutPage() {
     pointsRedeemed: 0,
     pointsDiscount: 0,
     pointsPerTk: 100,
+    purchaseRewardPercentage: 0,
+    minPointsForRedemption: 100,
+    maxDiscountPerOrder: 200,
+    rewardsEnabled: false,
   });
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [useRewardPoints, setUseRewardPoints] = useState(false);
@@ -478,6 +482,13 @@ export default function CheckoutPage() {
     const pts = checked ? quote.availablePoints || 0 : 0;
     refetchQuoteWithPoints(pts);
   };
+  const rewardRedemptionThreshold = Math.max(
+    Number(quote.minPointsForRedemption) || 1,
+    Number(quote.pointsPerTk) || 100,
+  );
+  const canRedeemRewardPoints =
+    quote.rewardsEnabled &&
+    (quote.availablePoints || 0) >= rewardRedemptionThreshold;
 
   // fetch location data once
   useEffect(() => {
@@ -529,29 +540,78 @@ export default function CheckoutPage() {
     }
   }, [formData.city, formData.zone, locationData]);
 
-  const BN_TO_EN = {
+  // const BN_TO_EN = {
+  //   "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4",
+  //   "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9",
+  // };
+  // const toEnDigits = (str) =>
+  //   String(str || "").replace(/[০-৯]/g, (d) => BN_TO_EN[d] || d);
+
+  // // Keeps the phone number in whatever script the user entered (Bangla stays Bangla, English stays English).
+  // // Only strips out characters that are not digits/plus.
+  // const formatBdPhone = (raw) => {
+  //   return String(raw || "").replace(/[^0-9০-৯+]/g, "").slice(0, 14);
+  // };
+
+  // const BD_PHONE_REGEX = /^01[3-9]\d{8}$/;
+
+  // const validatePhone = (phone) => {
+  //   if (!phone) return t("checkout.field_required");
+  //   let digits = toEnDigits(phone).replace(/\D/g, "");
+  //   if (digits.startsWith("880")) digits = digits.slice(3);
+  //   else if (digits.startsWith("88")) digits = digits.slice(2);
+  //   if (digits.length === 10 && /^1[3-9]\d{8}$/.test(digits)) digits = "0" + digits;
+  //   if (!BD_PHONE_REGEX.test(digits)) return t("checkout.invalid_phone");
+  //   return null;
+  // };
+
+
+    const BN_TO_EN = {
     "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4",
     "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9",
   };
   const toEnDigits = (str) =>
     String(str || "").replace(/[০-৯]/g, (d) => BN_TO_EN[d] || d);
 
-  // Keeps the phone number in whatever script the user entered (Bangla stays Bangla, English stays English).
-  // Only strips out characters that are not digits/plus.
+  // Allow only digits, +, spaces, hyphens, parentheses while typing.
+  // Letters/symbols are NOT stripped silently — they remain so validation rejects them.
   const formatBdPhone = (raw) => {
-    return String(raw || "").replace(/[^0-9০-৯+]/g, "").slice(0, 14);
+    return toEnDigits(raw).replace(/[^0-9+()\-\s]/g, "").slice(0, 17);
   };
 
-  const BD_PHONE_REGEX = /^01[3-9]\d{8}$/;
+  const BD_LOCAL_REGEX = /^01[3-9]\d{8}$/;          // 01XXXXXXXXX (11 digits)
+  const BD_INTL_PLUS_REGEX = /^\+8801[3-9]\d{8}$/;  // +8801XXXXXXXXX (13 digits + plus)
+  const BD_INTL_REGEX = /^8801[3-9]\d{8}$/;         // 8801XXXXXXXXX (13 digits)
 
   const validatePhone = (phone) => {
     if (!phone) return t("checkout.field_required");
-    let digits = toEnDigits(phone).replace(/\D/g, "");
-    if (digits.startsWith("880")) digits = digits.slice(3);
-    else if (digits.startsWith("88")) digits = digits.slice(2);
-    if (digits.length === 10 && /^1[3-9]\d{8}$/.test(digits)) digits = "0" + digits;
-    if (!BD_PHONE_REGEX.test(digits)) return t("checkout.invalid_phone");
-    return null;
+
+    // Remove spaces, hyphens, parentheses — keep + and digits
+    const cleaned = String(toEnDigits(phone)).replace(/[\s\-()]/g, "");
+
+    // Reject anything that still contains non-digit/non-plus characters
+    if (!/^\+?\d+$/.test(cleaned)) {
+      return t("checkout.invalid_phone");
+    }
+
+    // Must match one of the three allowed formats
+    if (
+      BD_LOCAL_REGEX.test(cleaned) ||
+      BD_INTL_PLUS_REGEX.test(cleaned) ||
+      BD_INTL_REGEX.test(cleaned)
+    ) {
+      return null; // valid
+    }
+
+    return t("checkout.invalid_phone");
+  };
+
+  // Normalize any valid format to local 01XXXXXXXXX before sending to server
+  const normalizePhone = (phone) => {
+    const cleaned = String(toEnDigits(phone)).replace(/[\s\-()]/g, "");
+    if (/^\+8801[3-9]\d{8}$/.test(cleaned)) return "0" + cleaned.slice(4);
+    if (/^8801[3-9]\d{8}$/.test(cleaned)) return "0" + cleaned.slice(3);
+    return cleaned;
   };
 
   const handleInputChange = (e) => {
@@ -835,7 +895,8 @@ export default function CheckoutPage() {
       })),
       billingDetails: {
         name: formData.name,
-        phone: formData.phone,
+        // phone: formData.phone,
+          phone: normalizePhone(formData.phone),
         email: formData.email,
         city: finalCity,
         zone: finalZone,
@@ -1696,21 +1757,17 @@ export default function CheckoutPage() {
                 {savingsOpen && (
                   <div className="px-5 pb-4 space-y-3">
                     {/* Reward Points Row */}
-                    {user ? (
+                    {quote.rewardsEnabled && user ? (
                       <div
                         onClick={() => {
-                          if (
-                            (quote.availablePoints ?? 0) >=
-                            (quote.pointsPerTk || 100)
-                          ) {
+                          if (canRedeemRewardPoints) {
                             handleToggleRewardPoints(!useRewardPoints);
                           }
                         }}
                         className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all cursor-pointer select-none ${
                           useRewardPoints
                             ? "border-amber-400 bg-gradient-to-r from-amber-50 to-yellow-50"
-                            : (quote.availablePoints ?? 0) >=
-                                (quote.pointsPerTk || 100)
+                            : canRedeemRewardPoints
                               ? "border-gray-200 hover:border-amber-300 hover:bg-amber-50/30"
                               : "border-gray-100 bg-gray-50/60 cursor-default"
                         }`}
@@ -1758,8 +1815,7 @@ export default function CheckoutPage() {
                         </div>
 
                         {/* Toggle */}
-                        {(quote.availablePoints ?? 0) >=
-                        (quote.pointsPerTk || 100) ? (
+                        {canRedeemRewardPoints ? (
                           <div
                             className={`relative w-10 h-5.5 h-[22px] rounded-full shrink-0 transition-colors duration-200 ${
                               useRewardPoints ? "bg-amber-400" : "bg-gray-200"
@@ -1779,7 +1835,7 @@ export default function CheckoutPage() {
                           </span>
                         ) : null}
                       </div>
-                    ) : (
+                    ) : quote.rewardsEnabled ? (
                       <div className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/50">
                         <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-base shrink-0 opacity-50">
                           🏆
@@ -1789,14 +1845,19 @@ export default function CheckoutPage() {
                             Reward Points
                           </p>
                           <p className="text-[11px] text-gray-400 mt-0.5">
-                            {t("checkout.sign_in_points")}
+                            Sign in to earn reward coins worth{" "}
+                            {quote.purchaseRewardPercentage ?? 0}% of your
+                            product purchase amount. Redeem your coins on your
+                            next order to get a discount!
                           </p>
                         </div>
                       </div>
-                    )}
+                    ) : null}
 
                     {/* Earn points hint */}
-                    {user && (quote.rewardPointsEarned ?? 0) > 0 && (
+                    {user &&
+                      quote.rewardsEnabled &&
+                      (quote.rewardPointsEarned ?? 0) > 0 && (
                       <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
                         <span>✨</span>
                         You&apos;ll earn{" "}

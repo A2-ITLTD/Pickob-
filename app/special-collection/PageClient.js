@@ -58,6 +58,8 @@ const filters = [
   "Smart Watch",
 ];
 
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
 function normalizeCategoryName(name) {
   return String(name || "").trim().toLocaleLowerCase();
 }
@@ -687,8 +689,41 @@ export default function HomePage({ initialSettings, initialError }) {
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("default");
   const [finalPage, setFinalPage] = useState(1);
-  const specialSettings = initialSettings;
-  const settingsError = initialError;
+  const [specialSettings, setSpecialSettings] = useState(initialSettings || null);
+  const [settingsError, setSettingsError] = useState(initialError || "");
+  const [settingsLoaded, setSettingsLoaded] = useState(
+    Boolean(initialSettings || initialError),
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadSettings() {
+      try {
+        const response = await fetch(`${API}/api/special-collection`, {
+          cache: "no-store",
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data.error || "Could not load this collection.");
+        }
+        if (cancelled) return;
+        setSpecialSettings(data.configured ? data.settings : null);
+        setSettingsError("");
+      } catch (error) {
+        if (!cancelled) {
+          setSettingsError(error.message || "Could not load this collection.");
+        }
+      } finally {
+        if (!cancelled) setSettingsLoaded(true);
+      }
+    }
+
+    loadSettings();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const collectionProducts = useMemo(
     () =>
@@ -793,6 +828,17 @@ export default function HomePage({ initialSettings, initialError }) {
     setMaxPrice(value);
     setFinalPage(1);
   };
+
+  if (!settingsLoaded) {
+    return (
+      <main
+        className="flex min-h-[50vh] items-center justify-center bg-[#f3f4f6]"
+        aria-label="Loading special collection"
+      >
+        <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#F1E4D8] border-t-red-600" />
+      </main>
+    );
+  }
 
   if (specialSettings) {
     const additionalSections = new Map(

@@ -152,15 +152,7 @@ export default function UserRewardsSection() {
                           key={i}
                           className="flex justify-between text-gray-700 border-b border-gray-100 pb-2 last:border-0"
                         >
-                          <span>
-                            {item.title} × {item.quantity}
-                            <span className="text-gray-400 text-xs block">
-                              {item.rewardPoints} {t("rewards.pts_each")}
-                            </span>
-                          </span>
-                          <span className="font-semibold text-rose-600">
-                            {item.lineRewardPoints} pts
-                          </span>
+                          <span>{item.title} × {item.quantity}</span>
                         </li>
                       ))}
                     </ul>

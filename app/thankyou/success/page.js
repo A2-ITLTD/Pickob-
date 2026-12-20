@@ -707,6 +707,15 @@ function SuccessContent() {
             </div>
           )}
 
+          {!loading && Number(order?.rewardPointsEarned) > 0 && (
+            <div className="py-4 text-sm">
+              <p className="text-amber-700 font-medium">
+                {Number(order.rewardPointsEarned)} reward points will be added
+                to your account once your order is successfully delivered.
+              </p>
+            </div>
+          )}
+
           {/* Payment Status */}
           {!loading && order && (
             <div className="py-4 text-sm">
