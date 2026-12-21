@@ -664,6 +664,54 @@ export default function ProductEdit({ productId }) {
       });
   }, [productId, API, sanitizeBadgeKeys]);
 
+  // Keep stock values live while the editor is open in another tab. Product
+  // content remains local; only inventory fields are refreshed from the server.
+  useEffect(() => {
+    if (!productId || loading) return;
+    let stopped = false;
+    const refreshStock = async () => {
+      if (stopped || document.visibilityState !== "visible") return;
+      try {
+        const response = await fetch(
+          `${API}/api/admin/products/${productId}/stock`,
+          { credentials: "include", cache: "no-store" },
+        );
+        if (!response.ok) return;
+        const stock = await response.json();
+        if (stopped) return;
+        setProduct((current) => {
+          if (!current || String(current._id) !== String(productId)) return current;
+          const liveById = new Map(
+            (stock.variants || []).map((variant) => [
+              String(variant._id),
+              Number(variant.inventory) || 0,
+            ]),
+          );
+          let changed = Number(current.inventory) !== Number(stock.inventory);
+          const variants = (current.variants || []).map((variant) => {
+            const liveStock = liveById.get(String(variant._id));
+            if (liveStock == null || Number(variant.inventory) === liveStock) {
+              return variant;
+            }
+            changed = true;
+            return { ...variant, inventory: liveStock };
+          });
+          return changed
+            ? { ...current, inventory: Number(stock.inventory) || 0, variants }
+            : current;
+        });
+      } catch {
+        // A temporary stock refresh failure should not interrupt editing.
+      }
+    };
+    refreshStock();
+    const timer = setInterval(refreshStock, 1500);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [productId, API, loading]);
+
   // Set selected categories after both product and categories are loaded
   useEffect(() => {
     if (!product.categoryId && !product.category) {
@@ -772,12 +820,15 @@ export default function ProductEdit({ productId }) {
       delete payload.sizes;
 
       // Update existing product (keep as draft if already draft)
-      const resp = await fetch(`${API}/api/admin/products/${productId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(payload),
-      });
+      const resp = await fetch(
+        `${API}/api/admin/products/${productId}?autoSave=true`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(payload),
+        },
+      );
 
       const body = await resp.json();
       if (!resp.ok) throw new Error(body.error || "Save draft failed");
@@ -823,7 +874,7 @@ export default function ProductEdit({ productId }) {
         delete payload.colors;
         delete payload.sizes;
 
-        const url = `${API}/api/admin/products/${productId}`;
+        const url = `${API}/api/admin/products/${productId}?autoSave=true`;
         const blob = new Blob([JSON.stringify(payload)], {
           type: "application/json",
         });
