@@ -711,9 +711,18 @@ export default function OrderDetails({ orderId }) {
                           </div>
                         )}
                         <div>
-                          <p className="font-medium text-gray-800">
-                            {item.title}
-                          </p>
+                          {item.productId ? (
+                            <Link
+                              href={`/product/${item.productId}/`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-medium text-gray-800 hover:text-rose-600 hover:underline"
+                            >
+                              {item.title}
+                            </Link>
+                          ) : (
+                            <p className="font-medium text-gray-800">{item.title}</p>
+                          )}
                           {(() => {
                             const product = productMap[item.productId];
                             const colors = product

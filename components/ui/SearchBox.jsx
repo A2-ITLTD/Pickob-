@@ -48,7 +48,7 @@ export default function SearchBox({
     setLoading(true);
     try {
       const res = await fetch(
-        `${API}/api/products?q=${encodeURIComponent(term.trim())}&limit=8`,
+        `${API}/api/products?q=${encodeURIComponent(term.trim())}&searchMode=allWords&limit=8`,
       );
       const json = await res.json();
       const items = json.items || [];

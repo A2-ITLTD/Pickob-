@@ -3277,6 +3277,70 @@ function OrderTimelineSection() {
 // and cart items are pre-filled; staff add the delivery address. On success the
 // order lands in the normal orders dashboard as a confirmed COD order.
 
+function SearchableLocationSelect({ value, options, onChange, placeholder, disabled = false }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const filtered = options.filter((option) =>
+    option.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+  );
+  const labelFor = (option) => option === "other" ? "অন্য (custom)" : option;
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => {
+          setSearch("");
+          setOpen((current) => !current);
+        }}
+        className="w-full border rounded-lg px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-rose-300 disabled:bg-gray-50 disabled:text-gray-400"
+      >
+        <span className={value ? "text-gray-900" : "text-gray-400"}>
+          {(value && labelFor(value)) || placeholder}
+        </span>
+        <span className="float-right text-gray-400">⌄</span>
+      </button>
+      {open && !disabled && (
+        <div className="absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-lg border bg-white shadow-lg">
+          <input
+            autoFocus
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="তালিকা থেকে খুঁজুন…"
+            aria-label={`${placeholder} তালিকা থেকে খুঁজুন`}
+            className="w-full border-b px-3 py-2 text-sm outline-none"
+          />
+          <ul role="listbox" className="max-h-52 overflow-y-auto py-1">
+            {filtered.length ? filtered.map((option) => (
+              <li key={option}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={value === option}
+                  onClick={() => {
+                    onChange(option);
+                    setOpen(false);
+                    setSearch("");
+                  }}
+                  className={`w-full px-3 py-2 text-left text-sm hover:bg-rose-50 ${value === option ? "bg-rose-50 text-rose-700" : "text-gray-700"}`}
+                >
+                  {labelFor(option)}
+                </button>
+              </li>
+            )) : (
+              <li className="px-3 py-2 text-sm text-gray-400">কোনো ফলাফল নেই</li>
+            )}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function CreateOrderModal({
   initial,
   sessionId,
@@ -3433,7 +3497,7 @@ function CreateOrderModal({
       setProdSearching(true);
       try {
         const r = await fetch(
-          `${API}/api/products?q=${encodeURIComponent(prodQuery)}&limit=8`,
+          `${API}/api/products?q=${encodeURIComponent(prodQuery)}&searchMode=allWords&limit=8`,
         );
         const b = r.ok ? await r.json() : {};
         setProdResults(b.items || []);
@@ -3699,23 +3763,16 @@ function CreateOrderModal({
               <label className="block text-xs font-medium text-gray-500 mb-1">
                 শহর/জেলা *
               </label>
-              <select
+              <SearchableLocationSelect
                 value={city}
-                onChange={(e) => {
-                  setCity(e.target.value);
+                options={[...cities, "other"]}
+                placeholder="সিলেক্ট করুন…"
+                onChange={(nextCity) => {
+                  setCity(nextCity);
                   setZone("");
                   setArea("");
                 }}
-                className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300"
-              >
-                <option value="">সিলেক্ট করুন…</option>
-                {cities.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-                <option value="other">অন্য (custom)</option>
-              </select>
+              />
               {city === "other" && (
                 <input
                   value={customCity}
@@ -3729,35 +3786,25 @@ function CreateOrderModal({
               <label className="block text-xs font-medium text-gray-500 mb-1">
                 থানা/জোন (optional)
               </label>
-              <input
-                list="co-zone-list"
+              <SearchableLocationSelect
                 value={zone}
-                onChange={(e) => setZone(e.target.value)}
-                placeholder="থানা/জোন"
-                className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300"
+                options={zones}
+                onChange={setZone}
+                placeholder="থানা/জোন সিলেক্ট করুন…"
+                disabled={!city || city === "other"}
               />
-              <datalist id="co-zone-list">
-                {zones.map((z) => (
-                  <option key={z} value={z} />
-                ))}
-              </datalist>
             </div>
             <div className="col-span-2">
               <label className="block text-xs font-medium text-gray-500 mb-1">
                 এলাকা (optional)
               </label>
-              <input
-                list="co-area-list"
+              <SearchableLocationSelect
                 value={area}
-                onChange={(e) => setArea(e.target.value)}
-                placeholder="এলাকা"
-                className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300"
+                options={areas}
+                onChange={setArea}
+                placeholder="এলাকা সিলেক্ট করুন…"
+                disabled={!city || city === "other" || !zone}
               />
-              <datalist id="co-area-list">
-                {areas.map((a) => (
-                  <option key={a} value={a} />
-                ))}
-              </datalist>
             </div>
             <div className="col-span-2">
               <label className="block text-xs font-medium text-gray-500 mb-1">

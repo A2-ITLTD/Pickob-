@@ -46,7 +46,7 @@ export default function SearchResultsClient() {
     (async () => {
       try {
         const res = await fetch(
-          `${API}/api/products?q=${encodeURIComponent(query.trim())}&limit=100`,
+          `${API}/api/products?q=${encodeURIComponent(query.trim())}&searchMode=allWords&limit=100`,
         );
         const json = await res.json();
         const items = json.items || [];

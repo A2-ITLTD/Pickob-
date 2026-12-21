@@ -111,7 +111,7 @@ export default function ProductsList() {
           ? `&couponStatus=${encodeURIComponent(couponFilter)}`
           : "";
       const trashParam = viewTrash ? "&trashed=true" : "";
-      const q = `${API}/api/admin/products?limit=${LIMIT}&page=${page}&q=${encodeURIComponent(query || "")}${catParam ? `&categoryId=${encodeURIComponent(catParam)}` : ""}${statusParam}${couponParam}${trashParam}`;
+      const q = `${API}/api/admin/products?limit=${LIMIT}&page=${page}&q=${encodeURIComponent(query || "")}&searchMode=allWords${catParam ? `&categoryId=${encodeURIComponent(catParam)}` : ""}${statusParam}${couponParam}${trashParam}`;
       const resp = await fetch(q, { credentials: "include" });
       const body = await resp.json();
       if (resp.ok) {
