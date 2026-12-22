@@ -497,6 +497,9 @@ export default function ProductDetails({ product, relatedProducts = [] }) {
     }
   }
   const selectedVariant = comboVariant || fallbackVariant;
+  const displayedInventory = selectedVariant
+    ? selectedVariant.inventory
+    : inventory;
   const { price, compareAtPrice, discountPct } = selectedVariant
     ? getDisplayPrice(product, selectedVariant)
     : {
@@ -761,7 +764,16 @@ export default function ProductDetails({ product, relatedProducts = [] }) {
 
           {/* Stock */}
           <div className="mb-3">
-            <StockBadge inventory={inventory} availability={availability} />
+            <StockBadge
+              inventory={displayedInventory}
+              availability={
+                selectedVariant
+                  ? displayedInventory === 0
+                    ? "out_of_stock"
+                    : "in_stock"
+                  : availability
+              }
+            />
           </div>
 
           {/* Color swatches */}
