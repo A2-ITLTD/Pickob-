@@ -4,6 +4,28 @@ import React, { useEffect, useState } from "react";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
+function defaultCourierDescription(items = []) {
+  return items
+    .map((i) => {
+      const attrPairs =
+        i.attributes && typeof i.attributes === "object"
+          ? Object.entries(i.attributes)
+              .filter(([, value]) => value)
+              .map(([group, value]) => `${group}: ${value}`)
+          : i.attrGroup && i.attrValue
+            ? [`${i.attrGroup}: ${i.attrValue}`]
+            : [];
+      const variant = [i.color, i.size, ...attrPairs].filter(Boolean).join("/");
+      const name = variant ? `${i.title} (${variant})` : i.title;
+      const quantity = Number(i.quantity || 0);
+      const price = Math.round(Number(i.price || 0));
+      return `${name}${quantity > 1 ? ` x${quantity}` : ""}${
+        price > 0 ? ` — ৳${price}` : ""
+      }`;
+    })
+    .join("\n");
+}
+
 export default function BookWithCourierModal({
   order,
   open,
@@ -17,6 +39,7 @@ export default function BookWithCourierModal({
     courier: "",
     weight: "0.5",
     codAmount: "",
+    itemDescription: "",
     note: "",
     deliveryAreaId: "",
     deliveryAreaName: "",
@@ -30,6 +53,9 @@ export default function BookWithCourierModal({
     if (!open || !order) return;
     setForm((prev) => ({
       ...prev,
+      itemDescription:
+        order.shipment?.itemDescription ??
+        defaultCourierDescription(order.items || []),
       codAmount: String(
         prev.codAmount || (isCod ? Math.round(Number(order.total || 0)) : 0),
       ),
@@ -68,6 +94,7 @@ export default function BookWithCourierModal({
             courier: form.courier,
             weight: Number(form.weight) || 0.5,
             codAmount: Number(form.codAmount) || 0,
+            itemDescription: form.itemDescription,
             note: form.note,
             deliveryAreaId: form.deliveryAreaId
               ? Number(form.deliveryAreaId)
@@ -187,29 +214,12 @@ export default function BookWithCourierModal({
                 )
               </label>
               <textarea
-                readOnly
+                readOnly={Boolean(alreadyBooked)}
                 rows={Math.min(4, (order.items?.length || 1))}
-                value={(order.items || [])
-                  .map((i) => {
-                    const attrPairs =
-                      i.attributes && typeof i.attributes === "object"
-                        ? Object.entries(i.attributes)
-                            .filter(([, v]) => v)
-                            .map(([g, v]) => `${g}: ${v}`)
-                        : i.attrGroup && i.attrValue
-                          ? [`${i.attrGroup}: ${i.attrValue}`]
-                          : [];
-                    const variant = [i.color, i.size, ...attrPairs]
-                      .filter(Boolean)
-                      .join("/");
-                    const name = variant ? `${i.title} (${variant})` : i.title;
-                    const qty = Number(i.quantity || 0);
-                    const price = Math.round(Number(i.price || 0));
-                    return `${name}${qty > 1 ? ` x${qty}` : ""}${
-                      price > 0 ? ` — ৳${price}` : ""
-                    }`;
-                  })
-                  .join("\n")}
+                value={form.itemDescription}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, itemDescription: e.target.value }))
+                }
                 className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2"
               />
             </div>
