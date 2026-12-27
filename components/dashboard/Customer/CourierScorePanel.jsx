@@ -9,7 +9,78 @@ const COURIER_DISPLAY = [
   { key: "redx", name: "REDX", color: "bg-rose-600" },
 ];
 
-function SuccessGauge({ percent = 0 }) {
+const PATHAO_STATUSES = {
+  new_customer: {
+    label: "New Customer",
+    percent: 25,
+    color: "#3b82f6",
+    classes: "bg-blue-100 text-blue-700",
+  },
+  new: {
+    label: "New Customer",
+    percent: 25,
+    color: "#3b82f6",
+    classes: "bg-blue-100 text-blue-700",
+  },
+  risky_customer: {
+    label: "Risky Customer",
+    percent: 5,
+    color: "#ef4444",
+    classes: "bg-red-100 text-red-700",
+  },
+  bad_customer: {
+    label: "Risky Customer",
+    percent: 5,
+    color: "#ef4444",
+    classes: "bg-red-100 text-red-700",
+  },
+  blocked: {
+    label: "Risky Customer",
+    percent: 5,
+    color: "#ef4444",
+    classes: "bg-red-100 text-red-700",
+  },
+  moderate_customer: {
+    label: "Moderate Customer",
+    percent: 50,
+    color: "#eab308",
+    classes: "bg-yellow-100 text-yellow-800",
+  },
+  regular_customer: {
+    label: "Moderate Customer",
+    percent: 50,
+    color: "#eab308",
+    classes: "bg-yellow-100 text-yellow-800",
+  },
+  good_customer: {
+    label: "Good Customer",
+    percent: 75,
+    color: "#a855f7",
+    classes: "bg-purple-100 text-purple-700",
+  },
+  excellent_customer: {
+    label: "Excellent Customer",
+    percent: 100,
+    color: "#22c55e",
+    classes: "bg-green-100 text-green-700",
+  },
+};
+
+const PATHAO_STATUS_LEGEND = [
+  "new_customer",
+  "risky_customer",
+  "moderate_customer",
+  "good_customer",
+  "excellent_customer",
+];
+
+function getPathaoStatus(rating) {
+  if (!rating) return null;
+  const key = String(rating).toLowerCase().trim().replace(/[\s-]+/g, "_");
+  return PATHAO_STATUSES[key] || null;
+}
+
+function SuccessGauge({ percent = 0, color = "#3b82f6", statusLabel }) {
   const p = Math.min(100, Math.max(0, Number(percent) || 0));
   const r = 52;
   const c = 2 * Math.PI * r;
@@ -32,7 +103,7 @@ function SuccessGauge({ percent = 0 }) {
         <path
           d="M 18 78 A 52 52 0 0 1 122 78"
           fill="none"
-          stroke="#3b82f6"
+          stroke={color}
           strokeWidth="12"
           strokeLinecap="round"
           strokeDasharray={c}
@@ -40,8 +111,9 @@ function SuccessGauge({ percent = 0 }) {
           style={{ transition: "stroke-dashoffset 0.5s ease" }}
         />
       </svg>
-      <p className="text-2xl font-bold text-blue-600 -mt-2">{p.toFixed(2)}%</p>
-      <p className="text-xs text-gray-500 font-medium">Success Ratio</p>
+      <p className="text-2xl font-bold -mt-2" style={{ color }}>{p.toFixed(0)}%</p>
+      <p className="text-xs text-gray-500 font-medium">Success Rate</p>
+      {statusLabel && <p className="text-xs font-semibold mt-1" style={{ color }}>{statusLabel}</p>}
     </div>
   );
 }
@@ -103,6 +175,10 @@ export default function CourierScorePanel({
 
   const summary = lifetime.summary || {};
   const couriers = lifetime.couriers || {};
+  const pathao = couriers.pathao || {};
+  const pathaoStatus = pathao.ratingBased ? getPathaoStatus(pathao.rating) : null;
+  const gaugePercent = pathaoStatus?.percent ?? summary.deliverySuccessRate ?? 0;
+  const gaugeColor = pathaoStatus?.color ?? "#3b82f6";
 
   return (
     <div className="rounded-2xl border bg-white shadow-sm overflow-hidden">
@@ -160,10 +236,26 @@ export default function CourierScorePanel({
             tint="bg-red-50 border-red-100"
           />
         </div>
-        <SuccessGauge percent={summary.deliverySuccessRate ?? 0} />
+        <SuccessGauge
+          percent={gaugePercent}
+          color={gaugeColor}
+          statusLabel={pathaoStatus?.label}
+        />
       </div>
 
       <div className="px-5 pb-5 overflow-x-auto">
+        <div className="mb-3 flex flex-wrap items-center gap-2" aria-label="Pathao customer status colors">
+          <span className="text-xs font-semibold text-gray-600 mr-1">Pathao status:</span>
+          {PATHAO_STATUS_LEGEND.map((key) => {
+            const status = PATHAO_STATUSES[key];
+            return (
+              <span key={key} className="inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-700">
+                {status.label}
+                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: status.color }} />
+              </span>
+            );
+          })}
+        </div>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-xs text-gray-500 uppercase border-b bg-gray-50">
@@ -174,7 +266,7 @@ export default function CourierScorePanel({
               <th className="text-center py-3 px-2">Successful Parcels</th>
               <th className="text-center py-3 px-2">Cancelled Parcels</th>
               <th className="text-left py-3 px-4 min-w-[10rem]">
-                Success Ratio (%)
+                Success Rate
               </th>
             </tr>
           </thead>
@@ -193,20 +285,7 @@ export default function CourierScorePanel({
                     ? "bg-amber-500"
                     : "bg-gray-300";
 
-              const RATING_STYLE = {
-                new_customer: "bg-gray-100 text-gray-600",
-                good_customer: "bg-emerald-100 text-emerald-700",
-                regular_customer: "bg-blue-100 text-blue-700",
-                bad_customer: "bg-red-100 text-red-700",
-                blocked: "bg-red-200 text-red-800",
-              };
-              const RATING_LABEL = {
-                new_customer: "New customer",
-                good_customer: "Good customer",
-                regular_customer: "Regular customer",
-                bad_customer: "Bad customer",
-                blocked: "Blocked",
-              };
+              const status = row.ratingBased ? getPathaoStatus(row.rating) : null;
 
               return (
                 <tr key={key} className="hover:bg-gray-50/50">
@@ -237,9 +316,9 @@ export default function CourierScorePanel({
                     ) : row.ratingBased ? (
                       <div className="flex flex-col gap-1">
                         <span
-                          className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-full w-fit ${RATING_STYLE[row.rating] ?? "bg-gray-100 text-gray-600"}`}
+                          className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-full w-fit ${status?.classes ?? "bg-gray-100 text-gray-600"}`}
                         >
-                          {RATING_LABEL[row.rating] ?? row.rating}
+                          {status?.label ?? row.rating}
                         </span>
                         {row.addressCount > 0 && (
                           <span className="text-[10px] text-gray-400">

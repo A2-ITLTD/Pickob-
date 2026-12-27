@@ -125,6 +125,93 @@ function useCourierLifetime(phone) {
   return { lifetime, loading, refresh: () => load(true) };
 }
 
+const pathaoStatusCache = new Map();
+const knownPathaoStatuses = {};
+const PATHAO_STATUS_DOTS = {
+  new_customer: { label: "New Customer", color: "#3b82f6" },
+  new: { label: "New Customer", color: "#3b82f6" },
+  bad_customer: { label: "Risky Customer", color: "#ef4444" },
+  risky_customer: { label: "Risky Customer", color: "#ef4444" },
+  blocked: { label: "Risky Customer", color: "#ef4444" },
+  regular_customer: { label: "Moderate Customer", color: "#eab308" },
+  moderate_customer: { label: "Moderate Customer", color: "#eab308" },
+  good_customer: { label: "Good Customer", color: "#a855f7" },
+  excellent_customer: { label: "Excellent Customer", color: "#22c55e" },
+};
+
+async function fetchPathaoStatusForPhone(phone, retries = 1) {
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    let request = pathaoStatusCache.get(phone);
+    if (!request) {
+      request = fetch(
+        `${API}/api/admin/phones/${encodeURIComponent(phone)}/lifetime-stats`,
+        { credentials: "include", cache: "no-store" },
+      ).then(async (response) => {
+        if (!response.ok) throw new Error("Pathao status unavailable");
+        const data = await response.json();
+        const row = data?.couriers?.pathao;
+        if (row?.error) throw new Error(row.error);
+        if (!row?.ratingBased || !row.rating) return null;
+        const key = String(row.rating).toLowerCase().trim().replace(/[\s-]+/g, "_");
+        return PATHAO_STATUS_DOTS[key] || null;
+      });
+      pathaoStatusCache.set(phone, request);
+      request.catch(() => pathaoStatusCache.delete(phone));
+    }
+    try {
+      return await request;
+    } catch {
+      pathaoStatusCache.delete(phone);
+      if (attempt < retries) {
+        // The server keeps a rate-limit response briefly; wait past that TTL
+        // before retrying so this phone can receive its real Pathao status.
+        await new Promise((resolve) => setTimeout(resolve, 16_000));
+      }
+    }
+  }
+  return null;
+}
+
+function usePathaoStatuses(orders) {
+  const [statuses, setStatuses] = useState(() => ({ ...knownPathaoStatuses }));
+  const currentPagePhones = [...new Set(
+    (orders || [])
+      .map((order) => normalizeQueryPhone(order.billingDetails?.phone))
+      .filter(Boolean),
+  )];
+  const currentPageKey = currentPagePhones.join("|");
+
+  useEffect(() => {
+    let active = true;
+    setStatuses((current) => ({ ...knownPathaoStatuses, ...current }));
+    for (const phone of currentPagePhones) {
+      fetchPathaoStatusForPhone(phone).then((status) => {
+        if (!active || !status) return;
+        knownPathaoStatuses[phone] = status;
+        setStatuses((current) => ({ ...current, [phone]: status }));
+      });
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [currentPageKey]);
+
+  return statuses;
+}
+
+function PathaoStatusDot({ status }) {
+  if (!status) return null;
+  return (
+    <span
+      aria-label={`Pathao status: ${status.label}`}
+      title={`Pathao: ${status.label}`}
+      className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+      style={{ backgroundColor: status.color }}
+    />
+  );
+}
+
 // ─── Shared helpers ──────────────────────────────────────────────────────────
 
 const STATUS_STYLE = {
@@ -620,6 +707,7 @@ function OrdersTable({
   onStatusUpdated,
 }) {
   const [statusOrder, setStatusOrder] = useState(null);
+  const pathaoStatuses = usePathaoStatuses(orders);
 
   return (
     <StickyScrollX>
@@ -676,6 +764,9 @@ function OrdersTable({
               latestCourierEvent?.message ||
               latestCourierEvent?.status;
             const courierTrackingUrl = getOrderTrackingUrl(order);
+            const pathaoStatus = pathaoStatuses[
+              normalizeQueryPhone(order.billingDetails?.phone)
+            ];
             return (
             <tr
               key={order._id}
@@ -729,7 +820,8 @@ function OrdersTable({
                     className="text-left"
                     onClick={() => onCustomerClick(order)}
                   >
-                    <p className="font-medium text-gray-800 hover:text-indigo-600 hover:underline">
+                    <p className="flex items-center gap-1.5 font-medium text-gray-800 hover:text-indigo-600 hover:underline">
+                      <PathaoStatusDot status={pathaoStatus} />
                       {order.billingDetails?.name || "—"}
                     </p>
                     <p className="text-xs text-gray-400">
@@ -738,7 +830,8 @@ function OrdersTable({
                   </button>
                 ) : (
                   <>
-                    <p className="font-medium text-gray-800">
+                    <p className="flex items-center gap-1.5 font-medium text-gray-800">
+                      <PathaoStatusDot status={pathaoStatus} />
                       {order.billingDetails?.name || "—"}
                     </p>
                     <p className="text-xs text-gray-400">
@@ -882,6 +975,7 @@ function CancelledOrdersTable({
   onCustomerClick,
 }) {
   const { user } = useUser();
+  const pathaoStatuses = usePathaoStatuses(orders);
   const canDelete = user?.role === "admin";
   const getCancelReason = (order) => {
     const history = order.statusHistory || [];
@@ -908,6 +1002,9 @@ function CancelledOrdersTable({
         <tbody className="divide-y divide-gray-100">
           {orders.map((order) => {
             const reason = getCancelReason(order);
+            const pathaoStatus = pathaoStatuses[
+              normalizeQueryPhone(order.billingDetails?.phone)
+            ];
             return (
               <tr
                 key={order._id}
@@ -945,7 +1042,8 @@ function CancelledOrdersTable({
                       className="text-left"
                       onClick={() => onCustomerClick(order)}
                     >
-                      <p className="font-medium text-gray-800 hover:text-indigo-600 hover:underline">
+                      <p className="flex items-center gap-1.5 font-medium text-gray-800 hover:text-indigo-600 hover:underline">
+                        <PathaoStatusDot status={pathaoStatus} />
                         {order.billingDetails?.name || "—"}
                       </p>
                       <p className="text-xs text-gray-400">
@@ -954,7 +1052,8 @@ function CancelledOrdersTable({
                     </button>
                   ) : (
                     <>
-                      <p className="font-medium text-gray-800">
+                      <p className="flex items-center gap-1.5 font-medium text-gray-800">
+                        <PathaoStatusDot status={pathaoStatus} />
                         {order.billingDetails?.name || "—"}
                       </p>
                       <p className="text-xs text-gray-400">
