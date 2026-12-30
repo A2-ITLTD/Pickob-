@@ -13,6 +13,9 @@ import { useUser } from "@/components/context/UserContext";
 import RichTextEditor from "@/components/dashboard/RichTextEditor";
 import DetailedDescriptionBuilder from "@/components/dashboard/Product/DetailedDescriptionBuilder";
 import MediaPicker from "@/components/dashboard/MediaPicker";
+import SpecialPageSelector, {
+  syncProductSpecialPageOffers,
+} from "@/components/dashboard/Product/SpecialPageSelector";
 import Image from "next/image";
 import ProductVariantBuilder from "@/components/dashboard/Product/ProductVariantBuilder";
 import ProductAsideSections from "@/components/dashboard/Product/ProductAsideSections";
@@ -242,6 +245,7 @@ export default function ProductEdit({ productId }) {
     date: "",
   });
   const [lastSaved, setLastSaved] = useState(null); // Track last auto-save time
+  const [specialPageAssignments, setSpecialPageAssignments] = useState([]);
   const [fbtSearch, setFbtSearch] = useState("");
   const [fbtSearchResults, setFbtSearchResults] = useState([]);
   const [fbtSearching, setFbtSearching] = useState(false);
@@ -663,54 +667,6 @@ export default function ProductEdit({ productId }) {
         setLoading(false);
       });
   }, [productId, API, sanitizeBadgeKeys]);
-
-  // Keep stock values live while the editor is open in another tab. Product
-  // content remains local; only inventory fields are refreshed from the server.
-  useEffect(() => {
-    if (!productId || loading) return;
-    let stopped = false;
-    const refreshStock = async () => {
-      if (stopped || document.visibilityState !== "visible") return;
-      try {
-        const response = await fetch(
-          `${API}/api/admin/products/${productId}/stock`,
-          { credentials: "include", cache: "no-store" },
-        );
-        if (!response.ok) return;
-        const stock = await response.json();
-        if (stopped) return;
-        setProduct((current) => {
-          if (!current || String(current._id) !== String(productId)) return current;
-          const liveById = new Map(
-            (stock.variants || []).map((variant) => [
-              String(variant._id),
-              Number(variant.inventory) || 0,
-            ]),
-          );
-          let changed = Number(current.inventory) !== Number(stock.inventory);
-          const variants = (current.variants || []).map((variant) => {
-            const liveStock = liveById.get(String(variant._id));
-            if (liveStock == null || Number(variant.inventory) === liveStock) {
-              return variant;
-            }
-            changed = true;
-            return { ...variant, inventory: liveStock };
-          });
-          return changed
-            ? { ...current, inventory: Number(stock.inventory) || 0, variants }
-            : current;
-        });
-      } catch {
-        // A temporary stock refresh failure should not interrupt editing.
-      }
-    };
-    refreshStock();
-    const timer = setInterval(refreshStock, 1500);
-    return () => {
-      stopped = true;
-      clearInterval(timer);
-    };
-  }, [productId, API, loading]);
 
   // Set selected categories after both product and categories are loaded
   useEffect(() => {
@@ -1181,6 +1137,7 @@ export default function ProductEdit({ productId }) {
       });
       const body = await resp.json();
       if (!resp.ok) throw new Error(body.error || "Save failed");
+      await syncProductSpecialPageOffers(productId, specialPageAssignments);
       router.push("/dashboard/products");
     } catch (err) {
       alert(err.message || "Save failed");
@@ -1496,6 +1453,8 @@ export default function ProductEdit({ productId }) {
                   setFbtSearch={setFbtSearch}
                   fbtSearchResults={fbtSearchResults}
                   setFbtSearchResults={setFbtSearchResults}
+                  specialPageAssignments={specialPageAssignments}
+                  setSpecialPageAssignments={setSpecialPageAssignments}
                   fbtSearching={fbtSearching}
                   setFbtSearching={setFbtSearching}
                   API={API}

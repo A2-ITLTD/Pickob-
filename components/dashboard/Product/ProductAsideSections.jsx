@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useUser } from "@/components/context/UserContext";
 import { hasPermission } from "@/lib/permissions";
+import SpecialPageSelector from "@/components/dashboard/Product/SpecialPageSelector";
 
 export default function ProductAsideSections({
   product,
@@ -33,6 +34,8 @@ export default function ProductAsideSections({
   fbtSearching,
   setFbtSearching,
   API,
+  specialPageAssignments = [],
+  setSpecialPageAssignments,
 }) {
   const [barcodeLookup, setBarcodeLookup] = useState({
     status: "idle",
@@ -430,6 +433,24 @@ export default function ProductAsideSections({
             </button>
           </div>
         )}
+      </section>
+
+      <section
+        id="special-pages"
+        className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm scroll-mt-6"
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500">
+          Special Pages & Timed Offers
+        </p>
+        <p className="mt-1 text-xs text-gray-500 mb-3">
+          Assign this product to a special page. For timed pages, enter an offer price (original price is never overwritten).
+        </p>
+        <SpecialPageSelector
+          productId={product?._id || null}
+          defaultPrice={product?.originalPrice ?? product?.price ?? ""}
+          value={specialPageAssignments}
+          onChange={setSpecialPageAssignments}
+        />
       </section>
 
       <section

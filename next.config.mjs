@@ -6,7 +6,9 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig = {
-  output: "export",
+  // Use static export for production builds only so `next dev` allows
+  // dynamic routes like /dashboard/products/<id> without generateStaticParams errors.
+  ...(process.env.NODE_ENV === "production" ? { output: "export" } : {}),
   trailingSlash: true,
 
   // redirects() and headers() are not supported with output: "export" — both

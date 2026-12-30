@@ -596,6 +596,11 @@ export default function ProductDetails({ product, relatedProducts = [] }) {
                   -{discountPct}%
                 </span>
               )}
+              {product?.activeOffer?.showOfferBadge && (
+                <span className="absolute top-10 left-3 bg-orange-500 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow-sm uppercase tracking-wide">
+                  Limited Offer
+                </span>
+              )}
               {/* Product badges — top right */}
               {topBadges.length > 0 && (
                 <div className="absolute top-3 right-3 flex flex-col gap-1 items-end">
@@ -982,9 +987,28 @@ export default function ProductDetails({ product, relatedProducts = [] }) {
                 <span className="text-gray-400 w-20 flex-shrink-0">
                   Category:
                 </span>
-                <span className="text-gray-600">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const slug =
+                      typeof category === "object"
+                        ? category.slug ||
+                          category._id ||
+                          category.id ||
+                          String(category.name || "")
+                            .toLowerCase()
+                            .trim()
+                            .replace(/\s+/g, "-")
+                        : String(category)
+                            .toLowerCase()
+                            .trim()
+                            .replace(/\s+/g, "-");
+                    if (slug) router.push(`/category/${encodeURIComponent(slug)}`);
+                  }}
+                  className="text-gray-600 hover:text-red-600 hover:underline transition-colors cursor-pointer text-left"
+                >
                   {typeof category === "object" ? category.name : category}
-                </span>
+                </button>
               </div>
             )}
             {tags.length > 0 && (

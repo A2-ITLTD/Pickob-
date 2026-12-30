@@ -414,6 +414,13 @@ const SECTIONS = [
         permissionKey: "content.special_collections",
       },
       {
+        key: "special-pages",
+        label: "Special Pages & Offers",
+        href: "/dashboard/special-pages",
+        icon: "M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z",
+        permissionKey: "content.special_collections",
+      },
+      {
         key: "blog",
         label: "Blog / Content",
         href: "/dashboard/blog",

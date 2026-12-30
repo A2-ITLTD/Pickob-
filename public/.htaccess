@@ -38,7 +38,14 @@ DirectoryIndex index.html
   # the build-time placeholder, not the real URL) and fetches live data
   # from the API.
 
+  # Forward social-media preview bots on /product/<id> to the live backend OG
+  # endpoint so products added after the last static build still show their
+  # real title, description, and image in WhatsApp / Messenger / Facebook.
+  RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Discordbot|LinkedInBot|Slackbot|Pinterest) [NC]
+  RewriteRule ^product/([^/]+)/?$ https://api.pickob.com/api/og/product/$1 [R=302,L]
+
   RewriteRule ^product/([^/]+)/?$ /product/__placeholder__/index.html [L]
+  RewriteRule ^special/([^/]+)/?$ /special/__placeholder__/index.html [L]
   RewriteRule ^blog/([^/]+)/?$ /blog/__placeholder__/index.html [L]
   RewriteRule ^category/([^/]+)/([^/]+)/?$ /category/__placeholder__/__placeholder__/index.html [L]
   RewriteRule ^category/([^/]+)/?$ /category/__placeholder__/index.html [L]
