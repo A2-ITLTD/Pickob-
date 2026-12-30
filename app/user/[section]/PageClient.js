@@ -772,6 +772,19 @@ function OrdersSection({ API }) {
                         >
                           {item.title}
                         </Link>
+                        {(item.warrantyLabel || Number(item.warrantyDays) > 0) && (
+                          <p
+                            className={`text-[11px] font-medium mt-0.5 ${
+                              item.warrantyVoidedAt
+                                ? "text-red-600"
+                                : "text-emerald-700"
+                            }`}
+                          >
+                            Warranty:{" "}
+                            {item.warrantyLabel || `${item.warrantyDays} days`}
+                            {item.warrantyVoidedAt ? " (Void / Returned)" : ""}
+                          </p>
+                        )}
                         {(() => {
                           const parts = [item.color, item.size].filter(Boolean);
                           if (item.attributes) {
@@ -1433,6 +1446,7 @@ function OrdersSection({ API }) {
                       </div>
                     )}
                     {[
+                      "pending",
                       "accepted",
                       "approved",
                       "confirmed",

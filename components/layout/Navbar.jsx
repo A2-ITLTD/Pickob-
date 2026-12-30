@@ -459,7 +459,7 @@ export default function Navbar() {
             title="Offers"
           >
             <svg
-              className="w-4 h-4 animate-bounce"
+              className="w-4 h-4 animate-pulse"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -481,7 +481,7 @@ export default function Navbar() {
             title={t("nav.track_order")}
           >
             <svg
-              className="w-4 h-4"
+              className="w-4 h-4 animate-pulse"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"

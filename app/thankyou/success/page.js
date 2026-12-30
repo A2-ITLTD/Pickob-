@@ -598,14 +598,23 @@ function SuccessContent() {
 
         {/* Order details */}
         <div className="px-6 divide-y divide-gray-100">
-          {/* Order ID + Delivery */}
-          <div className="flex justify-between py-4 text-sm">
+          {/* Order ID + Invoice No + Delivery */}
+          <div className="flex flex-wrap justify-between gap-4 py-4 text-sm">
             <div>
               <p className="text-gray-500 text-xs mb-1">
                 {t("success.order_id")}
               </p>
               <p className="font-bold text-gray-900">
                 {shortId(order || orderId)}
+              </p>
+            </div>
+            <div>
+              <p className="text-gray-500 text-xs mb-1">Invoice No</p>
+              <p className="font-bold text-gray-900">
+                {order?.invoiceNo ||
+                  (order?.orderNo != null && order.orderNo !== ""
+                    ? `INV-${order.orderNo}`
+                    : `INV-${String(order?._id || orderId || "").slice(-8).toUpperCase()}`)}
               </p>
             </div>
             <div className="text-right">
@@ -617,6 +626,18 @@ function SuccessContent() {
               </p>
             </div>
           </div>
+
+          {/* Download Invoice button */}
+          {orderId && (
+            <div className="py-3 flex justify-center">
+              <Link
+                href={`/user/orders/${orderId}/invoice`}
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 transition-colors"
+              >
+                View / Download Invoice
+              </Link>
+            </div>
+          )}
 
           {/* Shipping Address */}
           {!loading && addr && (

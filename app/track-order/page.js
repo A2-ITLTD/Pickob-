@@ -69,9 +69,16 @@ function OrderCard({ order, courierLabels, onSelect, selected }) {
       }`}
     >
       <div className="flex items-center justify-between mb-1">
-        <span className="font-mono text-sm font-semibold text-gray-800">
-          {formatOrderId(order)}
-        </span>
+        <div>
+          <span className="font-mono text-sm font-semibold text-gray-800">
+            {formatOrderId(order)}
+          </span>
+          {order.invoiceNo && (
+            <span className="ml-2 font-mono text-xs text-gray-500">
+              {order.invoiceNo}
+            </span>
+          )}
+        </div>
         <span
           className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
             STATUS_COLORS[order.status] || "bg-gray-100 text-gray-500"
@@ -83,6 +90,18 @@ function OrderCard({ order, courierLabels, onSelect, selected }) {
       <p className="text-sm text-gray-600">
         {order.billingDetails?.name} · ৳{order.total?.toLocaleString()}
       </p>
+      {Array.isArray(order.items) && order.items.some((it) => it.warrantyLabel || Number(it.warrantyDays) > 0) && (
+        <div className="mt-1 space-y-0.5">
+          {order.items
+            .filter((it) => it.warrantyLabel || Number(it.warrantyDays) > 0)
+            .map((it, idx) => (
+              <p key={idx} className="text-xs text-emerald-700 font-medium">
+                {it.title} — Warranty: {it.warrantyLabel || `${it.warrantyDays} days`}
+                {it.warrantyVoidedAt ? " (Void / Returned)" : ""}
+              </p>
+            ))}
+        </div>
+      )}
       {order.shipment?.trackingId && (
         <p className="text-xs text-gray-400 mt-1">
           Tracking: {order.shipment.trackingId}
@@ -216,12 +235,17 @@ export default function TrackOrderPage() {
         {order && (
           <div className="mt-6 space-y-4">
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-xs text-gray-400 uppercase">Order</p>
                   <p className="font-mono text-sm font-semibold text-gray-800">
                     {formatOrderId(order)}
                   </p>
+                  {order.invoiceNo && (
+                    <p className="font-mono text-xs text-gray-500 mt-0.5">
+                      Invoice: {order.invoiceNo}
+                    </p>
+                  )}
                 </div>
                 <span
                   className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
@@ -233,7 +257,30 @@ export default function TrackOrderPage() {
               </div>
               <p className="text-sm text-gray-600 mt-2">
                 {order.billingDetails?.name} · ৳{order.total?.toLocaleString()}
+                {order.createdAt && (
+                  <span className="text-gray-400">
+                    {" "}
+                    ·{" "}
+                    {new Date(order.createdAt).toLocaleDateString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                )}
               </p>
+              {Array.isArray(order.items) && order.items.some((it) => it.warrantyLabel || Number(it.warrantyDays) > 0) && (
+                <div className="mt-2 space-y-1">
+                  {order.items
+                    .filter((it) => it.warrantyLabel || Number(it.warrantyDays) > 0)
+                    .map((it, idx) => (
+                      <p key={idx} className="text-xs text-emerald-700 font-medium">
+                        {it.title} — Warranty: {it.warrantyLabel || `${it.warrantyDays} days`}
+                        {it.warrantyVoidedAt ? " (Void / Returned)" : ""}
+                      </p>
+                    ))}
+                </div>
+              )}
               {order.shipment?.trackingId && (
                 <p className="text-xs text-gray-500 mt-1">
                   Tracking ID: {order.shipment.trackingId}

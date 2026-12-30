@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import hotToast from "react-hot-toast";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 const TABS = [
   { key: "about", label: "About Us", type: "about", icon: "ℹ️" },
   { key: "shipping", label: "শিপিং", type: "qa", icon: "🚚" },
+  { key: "warranty", label: "ওয়ারেন্টি", type: "qa", icon: "🛡️" },
   { key: "return", label: "রিটার্ন", type: "qa", icon: "↩️" },
   { key: "faq", label: "FAQ", type: "qa", icon: "❓" },
   { key: "privacy", label: "প্রাইভেসি", type: "section", icon: "🔒" },
@@ -259,8 +261,17 @@ const DEFAULT_CONTENT = {
 /* ─────────────────────────────────────────────────── */
 
 function QAEditor({ items, onChange }) {
-  const add = () => onChange([...items, { question: "", answer: "" }]);
+  const add = () => onChange([...items, { type: "qa", question: "", answer: "" }]);
+  const addParagraph = () =>
+    onChange([...items, { type: "paragraph", question: "", answer: "" }]);
   const remove = (i) => onChange(items.filter((_, idx) => idx !== i));
+  const move = (i, dir) => {
+    const target = i + dir;
+    if (target < 0 || target >= items.length) return;
+    const next = [...items];
+    [next[i], next[target]] = [next[target], next[i]];
+    onChange(next);
+  };
   const update = (i, field, value) =>
     onChange(
       items.map((it, idx) => (idx === i ? { ...it, [field]: value } : it)),
@@ -268,55 +279,95 @@ function QAEditor({ items, onChange }) {
 
   return (
     <div className="space-y-4">
-      {items.map((item, i) => (
-        <div
-          key={i}
-          className="border border-gray-200 rounded-xl p-4 bg-gray-50 relative"
-        >
-          <span className="absolute top-3 left-3 text-xs text-gray-400 font-mono">
-            #{i + 1}
-          </span>
-          <button
-            type="button"
-            onClick={() => remove(i)}
-            className="absolute top-3 right-3 text-red-400 hover:text-red-600 text-xs"
+      {items.map((item, i) => {
+        const isParagraph = item.type === "paragraph";
+        return (
+          <div
+            key={i}
+            className={`border rounded-xl p-4 relative ${
+              isParagraph
+                ? "border-amber-200 bg-amber-50/60"
+                : "border-gray-200 bg-gray-50"
+            }`}
           >
-            ✕ মুছুন
-          </button>
-          <div className="mt-4 space-y-2">
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                প্রশ্ন
-              </label>
-              <input
-                value={item.question}
-                onChange={(e) => update(i, "question", e.target.value)}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400"
-                placeholder="প্রশ্ন লিখুন…"
-              />
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono text-gray-500">
+                #{i + 1} {isParagraph ? "· প্যারাগ্রাফ / নোট" : "· প্রশ্ন ও উত্তর"}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={i === 0}
+                  onClick={() => move(i, -1)}
+                  className="px-2 py-0.5 text-xs rounded border border-gray-200 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-30"
+                  title="Move up"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  disabled={i === items.length - 1}
+                  onClick={() => move(i, 1)}
+                  className="px-2 py-0.5 text-xs rounded border border-gray-200 bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-30"
+                  title="Move down"
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  onClick={() => remove(i)}
+                  className="ml-1 text-red-400 hover:text-red-600 text-xs"
+                >
+                  ✕ মুছুন
+                </button>
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                উত্তর
-              </label>
-              <textarea
-                value={item.answer}
-                onChange={(e) => update(i, "answer", e.target.value)}
-                rows={4}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400 resize-y"
-                placeholder="উত্তর লিখুন…"
-              />
+            <div className="space-y-2">
+              {!isParagraph && (
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    প্রশ্ন
+                  </label>
+                  <input
+                    value={item.question}
+                    onChange={(e) => update(i, "question", e.target.value)}
+                    className="w-full border border-gray-200 bg-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400"
+                    placeholder="প্রশ্ন লিখুন…"
+                  />
+                </div>
+              )}
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">
+                  {isParagraph ? "প্যারাগ্রাফ / নোট" : "উত্তর"}
+                </label>
+                <textarea
+                  value={item.answer}
+                  onChange={(e) => update(i, "answer", e.target.value)}
+                  rows={isParagraph ? 3 : 4}
+                  className="w-full border border-gray-200 bg-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-400 resize-y"
+                  placeholder={isParagraph ? "প্যারাগ্রাফ বা নোট লিখুন…" : "উত্তর লিখুন…"}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      ))}
-      <button
-        type="button"
-        onClick={add}
-        className="w-full border-2 border-dashed border-gray-300 hover:border-indigo-400 text-gray-500 hover:text-indigo-600 rounded-xl py-3 text-sm transition"
-      >
-        + নতুন প্রশ্ন যোগ করুন
-      </button>
+        );
+      })}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={add}
+          className="w-full border-2 border-dashed border-gray-300 hover:border-indigo-400 text-gray-500 hover:text-indigo-600 rounded-xl py-3 text-sm transition"
+        >
+          + নতুন প্রশ্ন যোগ করুন
+        </button>
+        <button
+          type="button"
+          onClick={addParagraph}
+          className="w-full border-2 border-dashed border-amber-300 hover:border-amber-500 text-amber-700 hover:text-amber-800 rounded-xl py-3 text-sm transition"
+        >
+          + নতুন প্যারাগ্রাফ / নোট যোগ করুন
+        </button>
+      </div>
     </div>
   );
 }
@@ -711,6 +762,38 @@ function FooterEditor({
                         />
                         <button
                           type="button"
+                          disabled={idx === 0}
+                          onClick={() =>
+                            setLinks((prev) => {
+                              if (idx === 0) return prev;
+                              const next = [...prev];
+                              [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                              return next;
+                            })
+                          }
+                          className="p-1.5 text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-30"
+                          title="Move up"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === links.length - 1}
+                          onClick={() =>
+                            setLinks((prev) => {
+                              if (idx >= prev.length - 1) return prev;
+                              const next = [...prev];
+                              [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                              return next;
+                            })
+                          }
+                          className="p-1.5 text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-30"
+                          title="Move down"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
                           onClick={() =>
                             setLinks((prev) => prev.filter((_, i) => i !== idx))
                           }
@@ -782,6 +865,7 @@ export default function PolicyPagesEditor() {
   const [policyContent, setPolicyContent] = useState({
     about: [],
     shipping: [],
+    warranty: [],
     return: [],
     faq: [],
     privacy: [],
@@ -801,6 +885,7 @@ export default function PolicyPagesEditor() {
         setPolicyContent({
           about: pc.about || [],
           shipping: pc.shipping || [],
+          warranty: pc.warranty || [],
           return: pc.return || [],
           faq: pc.faq || [],
           privacy: pc.privacy || [],
@@ -819,6 +904,11 @@ export default function PolicyPagesEditor() {
 
   const showToast = (msg) => {
     setToast(msg);
+    if (String(msg).includes("❌") || String(msg).includes("ব্যর্থ") || String(msg).includes("Error")) {
+      hotToast.error(msg);
+    } else {
+      hotToast.success(msg);
+    }
     setTimeout(() => setToast(""), 3000);
   };
 
@@ -832,7 +922,7 @@ export default function PolicyPagesEditor() {
         body: JSON.stringify({ policyContent: data }),
       });
       if (!resp.ok) throw new Error((await resp.json()).error || "Save failed");
-      showToast("✅ সেভ হয়েছে!");
+      showToast("Saved successfully!");
     } catch (err) {
       alert(err.message || "সেভ করতে সমস্যা হয়েছে");
     } finally {
@@ -850,7 +940,7 @@ export default function PolicyPagesEditor() {
         body: JSON.stringify(payload),
       });
       if (!resp.ok) throw new Error((await resp.json()).error || "Save failed");
-      showToast("✅ সেভ হয়েছে!");
+      showToast("Saved successfully!");
     } catch (err) {
       alert(err.message || "সেভ করতে সমস্যা হয়েছে");
     } finally {
@@ -927,7 +1017,7 @@ export default function PolicyPagesEditor() {
       ...prev,
       [activeTab]: DEFAULT_CONTENT[activeTab],
     }));
-    showToast("Default কনটেন্ট লোড হয়েছে — সেভ করুন");
+    showToast("Default content loaded — click Save");
   };
 
   if (loading)
@@ -1090,7 +1180,7 @@ export default function PolicyPagesEditor() {
             <button
               onClick={() => {
                 handleChange(activeTab, []);
-                showToast("ট্যাব খালি করা হয়েছে");
+                showToast("Tab cleared");
               }}
               className="text-xs text-gray-400 hover:text-red-500 transition"
             >

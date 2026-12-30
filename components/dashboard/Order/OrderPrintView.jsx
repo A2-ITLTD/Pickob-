@@ -101,13 +101,17 @@ export default function OrderPrintView({
     setPdfLoading(true);
     try {
       const html2pdf = (await import("html2pdf.js")).default;
-      const orderNum = order._id
-        ? formatOrderId(order, { hash: false })
-        : "invoice";
+      const invName =
+        order.invoiceNo ||
+        (order.orderNo != null && order.orderNo !== ""
+          ? `INV-${order.orderNo}`
+          : order._id
+            ? `INV-${String(order._id).slice(-8).toUpperCase()}`
+            : "invoice");
       await html2pdf()
         .set({
           margin: 8,
-          filename: `Invoice-${orderNum}.pdf`,
+          filename: `${invName}.pdf`,
           image: { type: "jpeg", quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true },
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
@@ -584,7 +588,22 @@ export default function OrderPrintView({
                       color: "#111827",
                     }}
                   >
-                    TAX INVOICE
+                    INVOICE
+                  </p>
+                  <p
+                    style={{
+                      margin: "4px 0 0",
+                      fontSize: "10px",
+                      fontWeight: "700",
+                      letterSpacing: "0.8px",
+                      textTransform: "uppercase",
+                      color:
+                        order.paymentStatus === "paid" ? "#166534" : "#b45309",
+                    }}
+                  >
+                    {order.paymentStatus === "paid"
+                      ? "PAID"
+                      : "PAYMENT PENDING"}
                   </p>
                 </div>
               </div>
@@ -605,7 +624,11 @@ export default function OrderPrintView({
                   { label: "Order ID", value: `${formatOrderId(order)}` },
                   {
                     label: "Invoice No",
-                    value: `INV-${formatOrderId(order, { hash: false })}`,
+                    value:
+                      order.invoiceNo ||
+                      (order.orderNo != null && order.orderNo !== ""
+                        ? `INV-${order.orderNo}`
+                        : `INV-${String(order._id || "").slice(-8).toUpperCase()}`),
                   },
                   { label: "Order Date", value: fmtDate(order.createdAt) },
                   { label: "Invoice Date", value: fmtDate(new Date()) },
@@ -910,6 +933,22 @@ export default function OrderPrintView({
                               <BarcodeSvg code={item.barcode} />
                             </div>
                           )}
+                          {(item.warrantyLabel || (Number(item.warrantyDays) > 0)) && (
+                            <p
+                              style={{
+                                margin: "3px 0 0",
+                                fontSize: "9px",
+                                color: item.warrantyVoidedAt
+                                  ? "#991b1b"
+                                  : "#065f46",
+                                fontWeight: "600",
+                              }}
+                            >
+                              Warranty:{" "}
+                              {item.warrantyLabel || `${item.warrantyDays} days`}
+                              {item.warrantyVoidedAt ? " (Void / Returned)" : ""}
+                            </p>
+                          )}
                         </td>
                         <td
                           style={{ padding: "8px 10px", textAlign: "center" }}
@@ -1133,7 +1172,17 @@ export default function OrderPrintView({
                   }}
                 >
                   This is a computer generated invoice, does not require any
-                  signature.
+                  signature. For warranty coverage and claim details, please
+                  visit our{" "}
+                  <a
+                    href={`${scanBase}/warranty`}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: "#dc2626", textDecoration: "underline" }}
+                  >
+                    Warranty Policy
+                  </a>
+                  .
                 </p>
                 <p
                   style={{

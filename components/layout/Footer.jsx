@@ -343,6 +343,7 @@ export default function Footer() {
                     ? footerLinks.customerService
                     : [
                         { label: t("footer.shipping_returns"), href: "/shipping" },
+                        { label: "Warranty Policy", href: "/warranty" },
                         { label: t("footer.return_policy"), href: "/returns" },
                         { label: t("footer.faq"), href: "/faq" },
                         { label: t("footer.contact"), href: "/contact" },

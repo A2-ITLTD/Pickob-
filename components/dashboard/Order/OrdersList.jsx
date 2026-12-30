@@ -4409,6 +4409,19 @@ function AbandonedCartModal({ user, onClose, onCreateOrder }) {
                       {" × "}
                       {item.quantity}
                     </p>
+                    {(item.warrantyLabel || Number(item.warrantyDays) > 0) && (
+                      <p
+                        className={`text-[11px] font-medium mt-0.5 ${
+                          item.warrantyVoidedAt
+                            ? "text-red-600"
+                            : "text-emerald-700"
+                        }`}
+                      >
+                        Warranty:{" "}
+                        {item.warrantyLabel || `${item.warrantyDays} days`}
+                        {item.warrantyVoidedAt ? " (Void / Returned)" : ""}
+                      </p>
+                    )}
                   </div>
                   <p className="text-sm font-semibold text-gray-700 shrink-0">
                     ৳

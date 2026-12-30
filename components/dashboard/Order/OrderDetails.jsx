@@ -500,6 +500,11 @@ export default function OrderDetails({ orderId }) {
             <h1 className="text-2xl font-bold text-gray-900">
               {formatOrderId(order)}
             </h1>
+            {(order.invoiceNo || order.orderNo != null) && (
+              <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700">
+                {order.invoiceNo || `INV-${order.orderNo}`}
+              </span>
+            )}
             <span className="text-xs font-medium px-2 py-1 rounded-full bg-pink-100 text-pink-700">
               Online Store
             </span>
@@ -722,6 +727,19 @@ export default function OrderDetails({ orderId }) {
                             </Link>
                           ) : (
                             <p className="font-medium text-gray-800">{item.title}</p>
+                          )}
+                          {(item.warrantyLabel || Number(item.warrantyDays) > 0) && (
+                            <p
+                              className={`text-xs font-medium mt-0.5 ${
+                                item.warrantyVoidedAt
+                                  ? "text-red-600"
+                                  : "text-emerald-700"
+                              }`}
+                            >
+                              Warranty:{" "}
+                              {item.warrantyLabel || `${item.warrantyDays} days`}
+                              {item.warrantyVoidedAt ? " (Void / Returned)" : ""}
+                            </p>
                           )}
                           {(() => {
                             const product = productMap[item.productId];
